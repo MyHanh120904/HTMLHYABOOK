@@ -478,7 +478,38 @@ footer {
     height: 28vw;
 }
 
+.hidden-animation8 {
+    transform: scale(0.5);
+    opacity: 0;
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+}
 
+.show-animation8 {
+    transform: scale(1);
+    opacity: 1;
+}
+.hidden-animation2 {
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    will-change: opacity, transform;
+}
+
+.show-animation2 {
+    opacity: 1;
+    transform: translateX(0);
+}
+.hidden-animation6 {
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    will-change: opacity, transform;
+}
+
+.show-animation6 {
+    opacity: 1;
+    transform: translateX(0);
+}
 
 
 

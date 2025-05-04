@@ -118,7 +118,7 @@ adiv<!DOCTYPE html>
         <div class="hya-books">
             <a href="index.html">HYA<br>BOOKS</a>
         </div>
-        <div class="menu">
+        <div class="menu ">
             <a href="tatcasanpham.html"><img src="./assets/css/image/menu.png" alt="Menu" /></a>
         </div>
         <div class="more1">
@@ -144,7 +144,7 @@ adiv<!DOCTYPE html>
     <div class="banner2">
         <a href="tatcasanpham.html"><img src="assets/css/image/banner2.png"></a>
     </div>
-    <div class="osach">
+    <div class="osach hidden-animation2">
         <div class="ngang"></div>
         <div class="danhmuccap1">
             Cấp 1
@@ -156,7 +156,7 @@ adiv<!DOCTYPE html>
         <div class="lop5"><a href="tatcasanpham.html"><img src="assets/css/image/toan5.jpg"><h1>SGK Lớp 5</h1></div>
         
     </div>
-    <div class="osach1">
+    <div class="osach1 hidden-animation6">
         <div class="ngang1"></div>
         <div class="danhmuccap2">
             Cấp 2
@@ -166,7 +166,7 @@ adiv<!DOCTYPE html>
         <div class="lop3"><a href="tatcasanpham.html"><img src="assets/css/image/toan8.png"><h1>SGK Lớp 8</h1></div>
         <div class="lop4"><a href="tatcasanpham.html"><img src="assets/css/image/toan9.png"><h1>SGK Lớp 9</h1></div>
     </div>
-    <div class="osach2">
+    <div class="osach2 hidden-animation2">
         <div class="ngang2"></div>
         <div class="danhmuccap3">
             Cấp 3
@@ -236,13 +236,54 @@ adiv<!DOCTYPE html>
         </div>
     </footer>
     <script>
+        const handleIntersection = (entries, observer) => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					// Thêm lớp 'show-animation1' nếu phần tử có lớp 'hidden-animation1'
+					if (entry.target.classList.contains('hidden-animation1')) {
+						entry.target.classList.add('show-animation1');
+					}
+					// Thêm lớp 'show-animation2' nếu phần tử có lớp 'hidden-animation2'
+					if (entry.target.classList.contains('hidden-animation2')) {
+						entry.target.classList.add('show-animation2');
+					}
+					if (entry.target.classList.contains('hidden-animation3')) {
+						entry.target.classList.add('show-animation3');
+					}
+					if (entry.target.classList.contains('hidden-animation4')) {
+						entry.target.classList.add('show-animation4');
+					}
+					if (entry.target.classList.contains('hidden-animation5')) {
+						entry.target.classList.add('show-animation5');
+					}
+					if (entry.target.classList.contains('hidden-animation6')) {
+						entry.target.classList.add('show-animation6');
+					}
+					if (entry.target.classList.contains('hidden-animation7')) {
+						entry.target.classList.add('show-animation7');
+					}
+					if (entry.target.classList.contains('hidden-animation8')) {
+						entry.target.classList.add('show-animation8');
+					}
+					observer.unobserve(entry.target); 
+				}
+			});
+		};
+
+		const observerOptions = {
+			root: null, 
+			threshold: 0.1 
+		};
+
+		const observer = new IntersectionObserver(handleIntersection, observerOptions);
+
+		document.querySelectorAll('.hidden-animation1, .hidden-animation2,.hidden-animation3, .hidden-animation4,.hidden-animation5,.hidden-animation6,.hidden-animation7,.hidden-animation8').forEach(element => observer.observe(element));
+		
         document.querySelector('.search-input').addEventListener('keypress', function(event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
-                // Lấy từ khóa nhập vào
                 const keyword = document.querySelector('.search-input').value;
-                // Chuyển hướng sang trang `tatcasanpham.html` với từ khóa dưới dạng query parameter
-                window.location.href = `tatcasanpham.html?search=${encodeURIComponent(keyword)}`;
+                window.location.href = `tatcasanpham.html?search=${encodeURIComponent(keyword)}`;   
             }
         });
     </script>
