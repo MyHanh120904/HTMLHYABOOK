@@ -35,4 +35,4 @@ jobs:
         working-directory: mobile
         env:
           MSG: ${{ github.event.head_commit.message || 'Cập nhật' }}
-        run: eas update --branch preview --message "$MSG" --non-interactive
+        run: eas update --channel preview --message "$MSG" --non-interactive
