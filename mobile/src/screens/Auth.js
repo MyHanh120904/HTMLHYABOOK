@@ -20,7 +20,7 @@ export default function Auth({ onLogin }) {
   const [id, setId] = useState("");
   const [pw, setPw] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(Store.mode === "offline" ? Store.notReady : "");
   const [busy, setBusy] = useState(false);
 
   /* Đăng ký */

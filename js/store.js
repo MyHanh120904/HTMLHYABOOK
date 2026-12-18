@@ -1,56 +1,12 @@
 /* =========================================================
-   KHO DỮ LIỆU – 2 chế độ dùng chung một giao diện lập trình:
-   - LocalStore   : lưu trong localStorage (demo, mỗi máy riêng)
-   - FirebaseStore: Firebase Auth + Firestore qua REST API
+   KHO DỮ LIỆU – Firebase Auth + Firestore qua REST API
+   (dữ liệu dùng chung giữa web và app)
    ========================================================= */
 const Store = (() => {
   "use strict";
 
   const now = () => Date.now();
-  const DAY = 86400000;
   const genId = (p) => p + now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
-
-  /* ---------------- SHA-256 ---------------- */
-  async function sha256(text) {
-    if (window.crypto && crypto.subtle) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-    return sha256Fallback(text);
-  }
-  function sha256Fallback(ascii) {
-    const rr = (v, a) => (v >>> a) | (v << (32 - a));
-    const bytes = [...new TextEncoder().encode(ascii)];
-    const K = [], H = [];
-    let p = 2;
-    for (let c = 0; c < 64; p++) {
-      let prime = true;
-      for (let d = 2; d * d <= p; d++) if (p % d === 0) { prime = false; break; }
-      if (prime) { if (c < 8) H[c] = (Math.pow(p, 1 / 2) * 4294967296) | 0; K[c++] = (Math.pow(p, 1 / 3) * 4294967296) | 0; }
-    }
-    const bitLen = bytes.length * 8;
-    bytes.push(0x80);
-    while (bytes.length % 64 !== 56) bytes.push(0);
-    for (let i = 7; i >= 0; i--) bytes.push(i > 3 ? 0 : (bitLen >>> (i * 8)) & 255);
-    for (let j = 0; j < bytes.length; j += 64) {
-      const w = [];
-      for (let i = 0; i < 16; i++) w[i] = (bytes[j + i * 4] << 24) | (bytes[j + i * 4 + 1] << 16) | (bytes[j + i * 4 + 2] << 8) | bytes[j + i * 4 + 3];
-      let [a, b, c, d, e, f, g, h] = H;
-      for (let i = 0; i < 64; i++) {
-        if (i >= 16) {
-          const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-          const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
-        }
-        const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-        const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-      }
-      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
-      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-    }
-    return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
-  }
 
   /* Chuyển "MSSV hoặc email" thành email đăng nhập */
   function toLoginEmail(identifier) {
@@ -63,115 +19,15 @@ const Store = (() => {
   const isAdminEmail = (email) => ADMIN_EMAILS.includes(String(email).toLowerCase());
   const platform = () => (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "Web (điện thoại)" : "Web (máy tính)");
 
-  /* =======================================================
-     CHẾ ĐỘ DEMO – localStorage
-     ======================================================= */
-  const LocalStore = (() => {
-    const DB_KEY = "vhulib_db_v3";
-    const SESSION_KEY = "vhulib_session_v3";
-    let db;
-
-    function seed() {
-      const t = now();
-      const users = DEMO_USERS.map((u) => ({ ...u, createdAt: t - 30 * DAY, lastLogin: 0, loginCount: 0 }));
-      const books = SEED_BOOKS.map((b) => ({ ...b, borrowed: 0, addedAt: t }));
-      const U = (id) => users.find((u) => u.id === id);
-      const mk = (id, bookId, userId, status, bOff, dOff, extra = {}) => {
-        const u = U(userId), b = books.find((x) => x.id === bookId);
-        if (status === "borrowing") b.borrowed++;
-        return { id, bookId, bookTitle: b.title, userId, userName: u.name, mssv: u.mssv, phone: u.phone, status,
-          requestDate: t + (bOff - 1) * DAY, borrowDate: t + bOff * DAY, dueDate: t + dOff * DAY, updatedAt: t + bOff * DAY, ...extra };
-      };
-      const loans = [
-        mk("L0001", "B101", "U3", "borrowing", -10, 1),
-        mk("L0002", "B402", "U3", "pending", 1, 10),
-        mk("L0003", "B201", "U3", "returned", -40, -27, { returnedAt: t - 28 * DAY }),
-        mk("L0004", "B202", "U4", "borrowing", -20, -5),
-        mk("L0005", "B001", "U4", "pending", 0, 14),
-        mk("L0006", "B501", "U4", "returned", -60, -46, { returnedAt: t - 47 * DAY })
-      ];
-      const logins = [
-        { id: "G1", uid: "U3", name: "Nguyễn Văn An", email: users[2].email, mssv: "221A010001", role: "student", at: t - 2 * 3600e3, platform: "Ứng dụng Android" },
-        { id: "G2", uid: "U4", name: "Trần Thị Bình", email: users[3].email, mssv: "221A010002", role: "student", at: t - 26 * 3600e3, platform: "Web (máy tính)" },
-        { id: "G3", uid: "U5", name: "Lê Minh Châu", email: users[4].email, mssv: "231A010003", role: "student", at: t - 50 * 3600e3, platform: "Web (điện thoại)" }
-      ];
-      users[2].lastLogin = logins[0].at; users[2].loginCount = 5;
-      users[3].lastLogin = logins[1].at; users[3].loginCount = 3;
-      users[4].lastLogin = logins[2].at; users[4].loginCount = 1;
-      return { books, users, loans, logins };
-    }
-    const save = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
-    function load() {
-      try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch { db = null; }
-      if (!db || !db.books) { db = seed(); save(); }
-    }
-    load();
-    const strip = (u) => { if (!u) return u; const { pw, ...rest } = u; return rest; };
-    const clone = (x) => JSON.parse(JSON.stringify(x));
-
-    return {
-      mode: "local",
-      async signIn(identifier, password) {
-        const email = toLoginEmail(identifier);
-        const u = db.users.find((x) => x.email.toLowerCase() === email);
-        if (!u || u.pw !== (await sha256(password))) throw new Error(identifier.includes("@") ? "Sai email hoặc mật khẩu." : "Sai MSSV hoặc mật khẩu.");
-        if (u.locked) throw new Error("Tài khoản đã bị khoá. Vui lòng liên hệ thư viện.");
-        localStorage.setItem(SESSION_KEY, u.id);
-        return strip(clone(u));
-      },
-      async register(f) {
-        const mssv = f.mssv.trim().toUpperCase();
-        if (!MSSV_REGEX.test(mssv)) throw new Error("MSSV không đúng định dạng (VD: 221A010001).");
-        if (db.users.some((u) => u.mssv === mssv)) throw new Error("MSSV này đã được đăng ký.");
-        const u = { id: genId("U"), email: mssvToEmail(mssv), pw: await sha256(f.password), role: "student", name: f.name.trim(), mssv, major: f.major,
-          contactEmail: f.contactEmail.trim(), phone: f.phone.trim(), canBorrow: false, locked: false, createdAt: now(), lastLogin: 0, loginCount: 0 };
-        db.users.push(u); save();
-        localStorage.setItem(SESSION_KEY, u.id);
-        return strip(clone(u));
-      },
-      async restore() {
-        const id = localStorage.getItem(SESSION_KEY);
-        const u = id && db.users.find((x) => x.id === id);
-        return u && !u.locked ? strip(clone(u)) : null;
-      },
-      async signOut() { localStorage.removeItem(SESSION_KEY); },
-      async load(me) {
-        load();
-        const staff = me.role === "admin" || me.role === "librarian";
-        return {
-          books: clone(db.books),
-          loans: clone(staff ? db.loans : db.loans.filter((l) => l.userId === me.id)),
-          users: staff ? db.users.map((u) => strip(clone(u))) : [strip(clone(db.users.find((u) => u.id === me.id)))],
-          logins: me.role === "admin" ? clone(db.logins) : []
-        };
-      },
-      async getUser(id) { return strip(clone(db.users.find((u) => u.id === id))); },
-      async createLoan(data) { const l = { id: genId("L"), ...data }; db.loans.push(l); save(); return l; },
-      async updateLoan(id, patch) { Object.assign(db.loans.find((l) => l.id === id), patch); save(); },
-      async saveBook(book) {
-        const i = db.books.findIndex((b) => b.id === book.id);
-        i >= 0 ? (db.books[i] = { ...db.books[i], ...book }) : db.books.push(book);
-        save();
-      },
-      async deleteBook(id) { db.books = db.books.filter((b) => b.id !== id); save(); },
-      async updateUser(id, patch) { Object.assign(db.users.find((u) => u.id === id), patch); save(); },
-      async logLogin(u) {
-        const at = now();
-        db.logins.unshift({ id: genId("G"), uid: u.id, name: u.name, email: u.email, mssv: u.mssv || "", role: u.role, at, platform: platform() });
-        db.logins = db.logins.slice(0, 300);
-        const x = db.users.find((v) => v.id === u.id);
-        x.lastLogin = at; x.loginCount = (x.loginCount || 0) + 1;
-        save();
-      },
-      async changePassword(id, oldPw, newPw) {
-        const u = db.users.find((x) => x.id === id);
-        if (u.pw !== (await sha256(oldPw))) throw new Error("Mật khẩu hiện tại không đúng.");
-        u.pw = await sha256(newPw); save();
-      },
-      async seedBooks() {},
-      async resetDemo() { db = seed(); save(); }
-    };
-  })();
+  /* Khi chưa cấu hình Firebase: không cho đăng nhập (không có dữ liệu giả) */
+  const OfflineStore = {
+    mode: "offline",
+    notReady: "Hệ thống chưa kết nối máy chủ dữ liệu. Vui lòng liên hệ quản trị viên thư viện.",
+    async signIn() { throw new Error("Hệ thống chưa kết nối máy chủ dữ liệu. Vui lòng liên hệ quản trị viên thư viện."); },
+    async register() { throw new Error("Hệ thống chưa kết nối máy chủ dữ liệu. Vui lòng liên hệ quản trị viên thư viện."); },
+    async restore() { return null; },
+    async signOut() {}
+  };
 
   /* =======================================================
      CHẾ ĐỘ FIREBASE – REST API
@@ -349,12 +205,11 @@ const Store = (() => {
       async seedBooks() {
         for (const b of SEED_BOOKS) await setDoc("books", b.id, { ...b, featured: !!b.featured, link: b.link || "", borrowed: 0, addedAt: now() });
       },
-      async resetDemo() {}
     };
   })();
 
   const useFirebase = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-  const S = useFirebase ? FirebaseStore : LocalStore;
+  const S = useFirebase ? FirebaseStore : OfflineStore;
   S.isAdminEmail = isAdminEmail;
   return S;
 })();

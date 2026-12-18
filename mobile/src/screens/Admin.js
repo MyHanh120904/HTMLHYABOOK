@@ -232,7 +232,7 @@ export function AdminBooks() {
         <Chips value={major} onChange={setMajor} items={[{ value: "", label: "Tất cả" }, { value: "all", label: "Bắt buộc chung" }, ...MAJORS.map((m) => ({ value: m.id, label: m.name }))]} />
       </View>
       {data.books.length === 0 && isAdmin(me) && Store.mode === "firebase" && (
-        <View style={{ padding: 16 }}><Btn title={`Nạp ${SEED_BOOKS.length} sách mẫu vào Firebase`} onPress={() => run(() => Store.seedBooks(), "Đã nạp sách mẫu.")} /></View>
+        <View style={{ padding: 16 }}><Btn title={`Nạp danh mục ${SEED_BOOKS.length} đầu sách ban đầu`} onPress={() => run(() => Store.seedBooks(), "Đã nạp danh mục sách.")} /></View>
       )}
       <FlatList
         data={list} keyExtractor={(b) => b.id}

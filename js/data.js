@@ -144,15 +144,3 @@ const SEED_BOOKS = [
 const LANGS = [{ id: "vi", name: "Tiếng Việt" }, { id: "en", name: "Tiếng Anh" }];
 const langOf = (b) => b.lang || (/[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(b.title || "") ? "vi" : "en");
 
-/* ---------------------------------------------------------
-   Tài khoản cho CHẾ ĐỘ DEMO (khi chưa cấu hình Firebase).
-   Chỉ lưu mã băm SHA-256 của mật khẩu, không lưu mật khẩu.
-   Khi dùng Firebase, mật khẩu nằm trên Firebase Authentication.
-   --------------------------------------------------------- */
-const DEMO_USERS = [
-  { id: "U1", email: "myhanh120904@gmail.com",    pw: "2913e515368351541fe73f0918b8f06a6de247f2e192f725b0bc7fb411bc3b04", role: "admin", name: "Mỹ Hạnh", mssv: "", major: "", phone: "", canBorrow: true, locked: false },
-  { id: "U2", email: "xuanmai27092002@gmail.com", pw: "2913e515368351541fe73f0918b8f06a6de247f2e192f725b0bc7fb411bc3b04", role: "admin", name: "Xuân Mai", mssv: "", major: "", phone: "", canBorrow: true, locked: false },
-  { id: "U3", email: mssvToEmail("221A010001"), pw: "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", role: "student", name: "Nguyễn Văn An",  mssv: "221A010001", major: "cnpm", contactEmail: "an.nv@gmail.com",   phone: "0901 000 001", canBorrow: true,  locked: false },
-  { id: "U4", email: mssvToEmail("221A010002"), pw: "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", role: "student", name: "Trần Thị Bình",  mssv: "221A010002", major: "khdl", contactEmail: "binh.tt@gmail.com", phone: "0901 000 002", canBorrow: true,  locked: false },
-  { id: "U5", email: mssvToEmail("231A010003"), pw: "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", role: "student", name: "Lê Minh Châu",   mssv: "231A010003", major: "tkdh", contactEmail: "chau.lm@gmail.com", phone: "0901 000 003", canBorrow: false, locked: false }
-];

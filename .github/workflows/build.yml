@@ -35,11 +35,13 @@ jobs:
         working-directory: mobile
         run: npm install --no-audit --no-fund
 
+      # Có file CNAME (tên miền riêng, VD maittx.vhu.edu.vn) thì web nằm ở gốc tên miền
       - name: Build bản web của app (hiện trong khung điện thoại trên web)
         working-directory: mobile
-        env:
-          EXPO_BASE_URL: /${{ github.event.repository.name }}/app
-        run: npm run export:web
+        run: |
+          if [ -s ../CNAME ]; then export EXPO_BASE_URL=/app; else export EXPO_BASE_URL=/${{ github.event.repository.name }}/app; fi
+          echo "Base URL: $EXPO_BASE_URL"
+          npm run export:web
 
       - name: Build APK Android
         working-directory: mobile
@@ -56,6 +58,7 @@ jobs:
           cp -r mobile/dist _site/app
           cp mobile/android/app/build/outputs/apk/release/app-release.apk _site/download/thu-vien-vhu.apk
           touch _site/.nojekyll
+          if [ -s CNAME ]; then cp CNAME _site/CNAME; fi
 
       - name: Lưu APK để tải riêng
         uses: actions/upload-artifact@v4

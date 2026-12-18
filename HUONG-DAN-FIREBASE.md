@@ -1,7 +1,7 @@
 # Hướng dẫn bật Firebase (dữ liệu dùng chung web + app)
 
-Khi chưa cấu hình Firebase, web và app chạy **chế độ demo**: mỗi máy lưu dữ liệu riêng.
-Làm các bước dưới (khoảng 10 phút, miễn phí) để web, app Android và iPhone **dùng chung một dữ liệu**.
+Hệ thống lưu toàn bộ dữ liệu (tài khoản, sách, phiếu mượn) trên Firebase để web, app Android và iPhone **dùng chung**.
+Chưa cấu hình Firebase thì **không đăng nhập được**. Làm các bước dưới (khoảng 10 phút, miễn phí).
 
 ## 1. Tạo dự án
 1. Vào https://console.firebase.google.com → **Add project** → đặt tên, ví dụ `thu-vien-vhu` (có thể tắt Google Analytics).
@@ -34,8 +34,11 @@ App điện thoại tự lấy cấu hình này khi chạy `npm start` (script �
 
 > `apiKey` của Firebase Web **không phải mật khẩu**, để công khai được; dữ liệu được bảo vệ bằng quy tắc ở bước 2.
 
-## 5. Nạp sách mẫu
-Đăng nhập web bằng tài khoản quản trị → **Tài khoản → Nạp sách mẫu vào Firebase**.
+## 5. Nạp danh mục sách
+Đăng nhập web bằng tài khoản quản trị → **Quản lý kho sách → Nạp danh mục đầu sách ban đầu**. Sau đó thủ thư thêm / sửa / xoá sách theo kho thật.
+
+## 6. Tên miền riêng
+Khi dùng tên miền riêng (VD `maittx.vhu.edu.vn`): Firebase → Authentication → **Settings → Authorized domains → Add domain** → nhập tên miền đó.
 Xong. Sinh viên tự đăng ký bằng MSSV (VD `221A010001`), quản trị viên vào **Người dùng** để cấp quyền mượn.
 
 ## Phân quyền

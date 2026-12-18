@@ -11,8 +11,10 @@ Môn bắt buộc chung: *Tiếng Anh chuyên ngành Công nghệ Thông tin* (T
 - Thông báo: phiếu chờ duyệt, sinh viên chờ cấp quyền, hẹn nhận hôm nay, sắp đến hạn, quá hạn (kèm tiền phạt 2.000đ/ngày).
 
 ## Tài khoản
-- **Quản trị:** `myhanh120904@gmail.com`, `xuanmai27092002@gmail.com` (mật khẩu do chủ dự án giữ).
-- **Sinh viên demo** (chế độ demo): `221A010001` / `123456`.
+- **Quản trị:** `myhanh120904@gmail.com`, `xuanmai27092002@gmail.com` (tạo trong Firebase Authentication, mật khẩu do chủ dự án giữ).
+- **Sinh viên:** tự đăng ký bằng MSSV, quản trị viên cấp quyền mượn.
+
+> Hệ thống chạy thật trên Firebase – chưa cấu hình Firebase thì không đăng nhập được (xem [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md)).
 
 ## Cấu trúc
 ```
@@ -48,4 +50,9 @@ Mỗi lần đẩy code lên nhánh `main`, GitHub Actions tự build:
 Bật 1 lần: GitHub → **Settings → Pages → Source: GitHub Actions**.
 
 ## Dữ liệu dùng chung
-Xem [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md). Chưa cấu hình thì web/app chạy chế độ demo (dữ liệu lưu trên từng máy).
+Xem [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
+
+## Tên miền riêng (VD `maittx.vhu.edu.vn`)
+1. Phòng CNTT của trường tạo bản ghi DNS: `CNAME  maittx  →  myhanh120904.github.io`
+2. Tạo file `CNAME` ở thư mục gốc repo, nội dung một dòng: `maittx.vhu.edu.vn`
+3. GitHub → Settings → Pages → Custom domain: `maittx.vhu.edu.vn` → Save → tick **Enforce HTTPS**.

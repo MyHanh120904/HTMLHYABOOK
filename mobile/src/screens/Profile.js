@@ -63,16 +63,11 @@ export default function Profile() {
       <Section title="Hệ thống">
         <FadeIn index={2}>
           <Card style={{ marginHorizontal: 16 }}>
-            <View style={s.row}><Text style={{ color: C.muted }}>Chế độ dữ liệu</Text><Text style={s.val}>{Store.mode === "firebase" ? "Firebase (dùng chung)" : "Demo (trên máy)"}</Text></View>
             <Tap onPress={() => Linking.openURL(VHU_LIB_URL)}>
               <View style={[s.row, { borderBottomWidth: 0 }]}><Text style={{ color: C.muted }}>Thư viện số VHU</Text><Text style={[s.val, { color: C.blue }]}>lib.vhu.edu.vn ↗</Text></View>
             </Tap>
             {isAdmin(me) && Store.mode === "firebase" && data.books.length === 0 && (
-              <Btn title={`Nạp ${SEED_BOOKS.length} sách mẫu vào Firebase`} style={{ marginTop: 10 }} onPress={() => run(() => Store.seedBooks(), "Đã nạp sách mẫu.")} />
-            )}
-            {isAdmin(me) && Store.mode === "local" && (
-              <Btn title="Khôi phục dữ liệu demo" kind="danger" style={{ marginTop: 10 }}
-                onPress={async () => { if (await ask("Khôi phục dữ liệu demo?", "Mọi thay đổi sẽ bị xoá.", "Khôi phục", true)) run(() => Store.resetDemo(), "Đã khôi phục dữ liệu demo."); }} />
+              <Btn title={`Nạp danh mục ${SEED_BOOKS.length} đầu sách ban đầu`} style={{ marginTop: 10 }} onPress={() => run(() => Store.seedBooks(), "Đã nạp danh mục sách.")} />
             )}
           </Card>
         </FadeIn>

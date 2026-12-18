@@ -586,11 +586,9 @@
           </form>
           <h3 style="margin-top:26px">Hệ thống</h3>
           <ul class="list-plain">
-            <li><span>Chế độ dữ liệu</span><b>${Store.mode === "firebase" ? "Firebase (dùng chung web + app)" : "Demo (lưu trên trình duyệt)"}</b></li>
-            <li><span>Thư viện số VHU</span><a href="https://lib.vhu.edu.vn/" target="_blank" rel="noopener">lib.vhu.edu.vn ↗</a></li>
+                        <li><span>Thư viện số VHU</span><a href="https://lib.vhu.edu.vn/" target="_blank" rel="noopener">lib.vhu.edu.vn ↗</a></li>
           </ul>
-          ${isAdmin() && Store.mode === "firebase" && data.books.length === 0 ? `<button class="btn btn-primary" style="margin-top:14px" data-seed>Nạp ${SEED_BOOKS.length} sách mẫu vào Firebase</button>` : ""}
-          ${isAdmin() && Store.mode === "local" ? `<button class="btn btn-danger" style="margin-top:14px" data-reset>Khôi phục dữ liệu demo</button>` : ""}
+          ${isAdmin() && Store.mode === "firebase" && data.books.length === 0 ? `<button class="btn btn-primary" style="margin-top:14px" data-seed>Nạp danh mục ${SEED_BOOKS.length} đầu sách ban đầu</button>` : ""}
         </div>
       </div>`;
   };
@@ -720,7 +718,7 @@
       <select id="adminBookMajor"><option value="">Tất cả ngành</option><option value="all">Bắt buộc chung</option>${MAJORS.map((m) => `<option value="${esc(m.id)}">${m.name}</option>`).join("")}</select>
       <button class="btn btn-primary" data-add-book>+ Thêm sách</button>
     </div>
-    ${data.books.length === 0 && isAdmin() && Store.mode === "firebase" ? `<div class="notice warn"><div>Kho sách trên Firebase đang trống. <button class="btn btn-primary btn-sm" data-seed>Nạp ${SEED_BOOKS.length} sách mẫu</button></div></div>` : ""}
+    ${data.books.length === 0 && isAdmin() && Store.mode === "firebase" ? `<div class="notice warn"><div>Kho sách đang trống. <button class="btn btn-primary btn-sm" data-seed>Nạp danh mục ${SEED_BOOKS.length} đầu sách ban đầu</button></div></div>` : ""}
     <div id="adminBookTable"></div>`;
   function drawAdminBooks() {
     const draw = () => {
@@ -1048,12 +1046,7 @@
       return;
     }
     if ("seed" in d) {
-      if (await act(t, async () => { await Store.seedBooks(); await refresh(); }, "Đã nạp sách mẫu vào Firebase.")) router();
-      return;
-    }
-    if ("reset" in d) {
-      if (!(await confirmBox("Khôi phục dữ liệu demo?", "Mọi thay đổi (sách, tài khoản mới, phiếu mượn) sẽ bị xoá.", "Khôi phục", true))) return;
-      await Store.resetDemo(); await refresh(); toast("Đã khôi phục dữ liệu demo.", "success"); router();
+      if (await act(t, async () => { await Store.seedBooks(); await refresh(); }, "Đã nạp danh mục sách.")) router();
       return;
     }
     if ("enablePush" in d) {
@@ -1135,6 +1128,7 @@
   }
   function bindAuth() {
     $("#regMajor").innerHTML = MAJORS.map((m) => `<option value="${esc(m.id)}">${m.name}</option>`).join("");
+    if (Store.mode === "offline") $("#loginError").textContent = Store.notReady;
     $("#apkLinkHero").href = APK_URL;
     $("#apkLinkHero").classList.add("hidden");
     checkApk().then((ok) => ok && $("#apkLinkHero").classList.remove("hidden"));
