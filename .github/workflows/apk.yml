@@ -8,9 +8,6 @@ on:
     paths: ["mobile/**", "js/data.js", "js/config.js", ".github/workflows/apk.yml"]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
   group: apk
   cancel-in-progress: true
@@ -18,6 +15,8 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -46,10 +45,8 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../../thu-vien-vhu.apk
 
       - name: Đăng APK lên Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk
-          name: App Android (APK)
-          body: "File cài đặt app VHU Library cho Android – tự cập nhật mỗi khi code app thay đổi."
-          files: thu-vien-vhu.apk
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "App Android (APK)" --notes "File cài đặt app VHU Library cho Android – tự cập nhật mỗi khi code app thay đổi." --latest
+          gh release upload apk thu-vien-vhu.apk --clobber
