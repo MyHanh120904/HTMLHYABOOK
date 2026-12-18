@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VHU Library – Web và App song song</title>
+  <link rel="icon" type="image/png" href="assets/img/logo-vhu-tron.png" />
+  <style>
+    /* Trang trình chiếu: bản web (trái) và app trên điện thoại + mã QR Expo Go (phải) chạy cùng lúc. */
+    html, body { margin: 0; height: 100%; background: #161618; overflow: hidden;
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
+    .grid { display: grid; grid-template-columns: 1fr var(--right, 46%); height: 100%; }
+    .pane { position: relative; min-width: 0; display: flex; flex-direction: column; }
+    .label { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; color: #EDEDED; font-size: 13px; font-weight: 600;
+      background: #232327; border-bottom: 1px solid #333338; }
+    .label i { width: 8px; height: 8px; border-radius: 50%; background: #28C840; }
+    .label button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 10px; background: #3A3A3E; color: #EDEDED; cursor: pointer; font-size: 12px; }
+    .label button:hover { background: #4A4A50; }
+    iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+    .pane.right iframe { background: #161618; }
+    .pane.left { border-right: 1px solid #333338; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } .pane.left { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <section class="pane left">
+      <div class="label"><i></i>Bản Web · vhulibrary.netlify.app<button data-reload="web">↻ Tải lại</button></div>
+      <iframe id="web" src="./" title="Bản web VHU Library"></iframe>
+    </section>
+    <section class="pane right">
+      <div class="label"><i></i>Bản App (Expo Go) · quét mã QR để mở trên điện thoại thật<button data-reload="phone">↻ Tải lại</button></div>
+      <iframe id="phone" src="phone.html" title="App VHU Library trên điện thoại"></iframe>
+    </section>
+  </div>
+  <script>
+    document.querySelectorAll("[data-reload]").forEach((b) => b.onclick = () => { const f = document.getElementById(b.dataset.reload); f.src = f.src; });
+  </script>
+</body>
+</html>
