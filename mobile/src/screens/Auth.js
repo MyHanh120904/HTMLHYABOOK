@@ -71,16 +71,16 @@ export default function Auth({ onLogin }) {
         <FadeIn delay={250}><Text style={s.brandSub}>Thư viện Khoa Công nghệ thông tin</Text></FadeIn>
       </LinearGradient>
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, marginTop: -44 }}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled">
           <FadeIn delay={200} from={40}>
             <View style={s.card}>
               <Image source={LOGO_WIDE} style={s.wide} resizeMode="contain" />
               <View style={s.seg} onLayout={(e) => setSegW(e.nativeEvent.layout.width)}>
                 <Animated.View style={[s.pill, { width: (segW - 8) / 2, transform: [{ translateX: pill.interpolate({ inputRange: [0, 1], outputRange: [0, (segW - 8) / 2] }) }] }]} />
-                {[["login", "Đăng nhập"], ["register", "Đăng ký sinh viên"]].map(([k, t]) => (
+                {[["login", "Đăng nhập"], ["register", "Đăng ký"]].map(([k, t]) => (
                   <Pressable key={k} style={s.segBtn} onPress={() => setTab(k)}>
-                    <Text style={[s.segText, tab === k && { color: C.blue }]}>{t}</Text>
+                    <Text numberOfLines={1} style={[s.segText, tab === k && { color: C.blue }]}>{t}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -144,7 +144,7 @@ const s = StyleSheet.create({
   logo: { width: "100%", height: "100%", borderRadius: 40 },
   brand: { color: "#fff", fontSize: 24, fontWeight: "800", marginTop: 12, textAlign: "center" },
   brandSub: { color: "rgba(255,255,255,0.85)", fontSize: 13, textAlign: "center" },
-  card: { backgroundColor: "#fff", borderRadius: 26, padding: 18, marginTop: -44, ...shadow, shadowOpacity: 0.16 },
+  card: { backgroundColor: "#fff", borderRadius: 26, padding: 18, ...shadow, shadowOpacity: 0.16 },
   wide: { width: "100%", height: 48, marginBottom: 16 },
   seg: { flexDirection: "row", backgroundColor: C.sky, borderRadius: 14, padding: 4, marginBottom: 18 },
   pill: { position: "absolute", top: 4, bottom: 4, left: 4, backgroundColor: "#fff", borderRadius: 11, ...shadow },

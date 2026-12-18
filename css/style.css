@@ -169,7 +169,9 @@ svg.ic { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentC
 .phone::before { content: ""; position: absolute; right: -4px; top: 130px; width: 4px; height: 70px; border-radius: 0 4px 4px 0; background: #2A3550; }
 .phone-notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 120px; height: 26px; background: #0B1220; border-radius: 0 0 16px 16px; z-index: 3; }
 .phone-screen { width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #fff; position: relative; }
-.phone-screen iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* App chạy trong khung ở kích thước điện thoại thật (390px) rồi thu nhỏ cho vừa khung */
+.phone-screen iframe { --s: calc(276 / 390); width: 390px; height: calc(100% / (276 / 390)); border: 0; display: block; transform: scale(var(--s)); transform-origin: 0 0; }
+.phone-sm .phone-screen iframe { --s: calc(230 / 390); height: calc(100% / (230 / 390)); }
 .phone-sm { width: 250px; height: 520px; border-radius: 40px; padding: 10px; }
 .phone-sm .phone-screen { border-radius: 31px; }
 .phone-sm .phone-notch { top: 10px; width: 100px; height: 22px; }

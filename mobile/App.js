@@ -18,6 +18,12 @@ import { AdminBooks, AdminLoans, AdminUsers, BookFormSheet, Dashboard } from "./
 import Profile from "./src/screens/Profile";
 
 const ND = Platform.OS !== "web";
+// Bản web: ẩn thanh cuộn cho giống app điện thoại
+if (Platform.OS === "web" && typeof document !== "undefined") {
+  const st = document.createElement("style");
+  st.textContent = "*{scrollbar-width:none}*::-webkit-scrollbar{display:none}";
+  document.head.appendChild(st);
+}
 
 const TABS = {
   student: [["home", "Trang chủ"], ["books", "Kho sách"], ["loans", "Phiếu mượn"], ["profile", "Tài khoản"]],
