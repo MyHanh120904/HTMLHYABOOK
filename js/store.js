@@ -149,6 +149,11 @@ const Store = (() => {
         await setDoc("users", auth.uid, p);
         p.id = auth.uid;
       }
+      // Tài khoản quản trị chính mà hồ sơ còn ghi quyền khác → tự nâng lên Quản trị viên
+      if (isOwnerUid(auth.uid) && (p.role !== "admin" || p.locked)) {
+        try { await patchDoc("users", auth.uid, { role: "admin", canBorrow: true, locked: false }); } catch { return p; } // luật Firestore chưa cập nhật thì giữ nguyên
+        Object.assign(p, { role: "admin", canBorrow: true, locked: false });
+      }
       return p;
     }
 

@@ -9,7 +9,7 @@ service cloud.firestore {
     // 2 quản trị viên chính – nhận diện bằng UID (mã tài khoản Firebase, không giả được)
     // (trùng với OWNERS trong js/data.js)
     function isOwner() {
-      return signedIn() && request.auth.uid in ['gWmiNzRvLCUAPBlQREI4CcKFMfu1', 'dmP6H5lM0KZjnsDWtYVvz70JHr63'];
+      return signedIn() && request.auth.uid in ['gWmiNzRvLCUAPBlQREI4CcKFMfu1', 'dmP6H5lM0KZjnsDWtYVvz70JHr63', 'PWYx0y1KROZ6qp0EeoCK9hpFiCc2'];
     }
     function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function hasProfile() { return signedIn() && exists(profilePath()); }
