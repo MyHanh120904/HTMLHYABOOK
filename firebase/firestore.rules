@@ -6,9 +6,11 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    // 2 email quản trị chính (trùng với ADMIN_EMAILS trong js/data.js)
+    // 2 quản trị viên chính – nhận diện bằng UID (mã tài khoản Firebase, không giả được)
+    //   dmP6H5lM0KZjnsDWtYVvz70JHr63 = myhanh120904@gmail.com
+    //   gWmiNzRvLCUAPBlQREI4CcKFMfu1 = xuanmai27092002@gmail.com
     function isOwner() {
-      return signedIn() && request.auth.token.email in ['myhanh120904@gmail.com', 'xuanmai27092002@gmail.com'];
+      return signedIn() && request.auth.uid in ['dmP6H5lM0KZjnsDWtYVvz70JHr63', 'gWmiNzRvLCUAPBlQREI4CcKFMfu1'];
     }
     function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function hasProfile() { return signedIn() && exists(profilePath()); }
