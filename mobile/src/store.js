@@ -188,7 +188,7 @@ function createFirebaseStore() {
       const [books, loans, users, logins] = await Promise.all([
         list("books"),
         staff ? list("loans") : query("loans", "userId", me.id),
-        staff ? list("users") : getDoc("users", me.id).then((u) => [u]),
+        me.role === "admin" ? list("users") : getDoc("users", me.id).then((u) => [u]), // thủ thư không tải danh sách người dùng
         me.role === "admin" ? list("logins") : Promise.resolve([])
       ]);
       logins.sort((a, b) => b.at - a.at);

@@ -635,7 +635,7 @@
       <div class="stats">
         ${stat("Đầu sách · " + totalCopies + " bản", data.books.length, "#1565D8", 0)}
         ${stat("Đang được mượn", borrowing.length, "#0E8BA8", 1)}
-        ${stat("Sinh viên", data.users.filter((u) => u.role === "student").length, "#5B4FD6", 2)}
+        ${isAdmin() ? stat("Sinh viên", data.users.filter((u) => u.role === "student").length, "#5B4FD6", 2) : stat("Sinh viên đang mượn", new Set(borrowing.map((l) => l.userId)).size, "#5B4FD6", 2)}
         ${stat("Sinh viên bị trừ điểm RL", new Set(L.filter((l) => fineDue(l) || isOverdue(l)).map((l) => l.userId)).size, "#D93636", 3)}
       </div>
       <div class="grid-3 section">

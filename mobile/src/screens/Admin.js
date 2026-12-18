@@ -37,7 +37,9 @@ export function Dashboard() {
       <View style={s.stats}>
         <Stat label="Đầu sách" value={data.books.length} color={C.blue} index={0} />
         <Stat label="Đang được mượn" value={borrowing.length} color="#0E8BA8" index={1} />
-        <Stat label="Sinh viên" value={data.users.filter((u) => u.role === "student").length} color="#5B4FD6" index={2} />
+        {isAdmin(me)
+          ? <Stat label="Sinh viên" value={data.users.filter((u) => u.role === "student").length} color="#5B4FD6" index={2} />
+          : <Stat label="SV đang mượn" value={new Set(borrowing.map((l) => l.userId)).size} color="#5B4FD6" index={2} />}
         <Stat label="SV bị trừ điểm RL" value={new Set(L.filter((l) => fineDue(l) || isOverdue(l)).map((l) => l.userId)).size} color={C.red} index={3} />
       </View>
       <Section title="Việc cần xử lý">

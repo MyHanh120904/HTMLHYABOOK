@@ -6,10 +6,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    // 2 quản trị viên chính – nhận diện bằng UID (mã tài khoản Firebase, không giả được)
+    // Quản trị viên chính – nhận diện bằng UID (mã tài khoản Firebase, không giả được)
     // (trùng với OWNERS trong js/data.js)
     function isOwner() {
-      return signedIn() && request.auth.uid in ['gWmiNzRvLCUAPBlQREI4CcKFMfu1', 'PWYx0y1KROZ6qp0EeoCK9hpFiCc2'];
+      return signedIn() && request.auth.uid in ['gWmiNzRvLCUAPBlQREI4CcKFMfu1'];
     }
     function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function hasProfile() { return signedIn() && exists(profilePath()); }
@@ -19,7 +19,8 @@ service cloud.firestore {
 
     // ---------- Người dùng ----------
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      // Chỉ quản trị viên xem được danh sách người dùng; thủ thư / sinh viên chỉ xem hồ sơ của mình
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       // Tự tạo hồ sơ khi đăng ký: sinh viên luôn bắt đầu "chờ cấp quyền"
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.email == request.auth.token.email
