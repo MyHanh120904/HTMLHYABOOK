@@ -54,7 +54,7 @@ const RULES = {
   maxDays: 14,        // thời gian mượn tối đa (ngày)
   maxPickupDays: 7,   // ngày nhận sách chậm nhất kể từ hôm nay
   dueSoonDays: 2,     // nhắc trước hạn trả
-  finePerDay: 2000    // phí trễ hạn mỗi ngày (VNĐ)
+  penaltyPoints: 10   // trả sách quá hạn: trừ 10 điểm rèn luyện (mỗi phiếu)
 };
 
 /* Sách mẫu – id, title, author, publisher, year, major, course, pages, qty, shelf, desc, link */

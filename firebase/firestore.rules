@@ -61,7 +61,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // ---------- Cài đặt chung (mức phí trễ hạn) ----------
+    // ---------- Cài đặt chung (số điểm rèn luyện bị trừ khi quá hạn) ----------
     match /settings/{id} {
       allow read: if signedIn();
       allow write: if isAdmin();

@@ -192,8 +192,8 @@ function createFirebaseStore() {
         me.role === "admin" ? list("logins") : Promise.resolve([])
       ]);
       logins.sort((a, b) => b.at - a.at);
-      // Mức phí trễ hạn do quản trị viên đặt (nếu chưa đặt thì dùng mặc định trong RULES)
-      try { const cfg = await getDoc("settings", "app"); if (cfg && cfg.finePerDay >= 0) RULES.finePerDay = cfg.finePerDay; } catch {}
+      // Số điểm rèn luyện bị trừ khi quá hạn do quản trị viên đặt (chưa đặt thì dùng mặc định trong RULES)
+      try { const cfg = await getDoc("settings", "app"); if (cfg && cfg.penaltyPoints >= 0) RULES.penaltyPoints = cfg.penaltyPoints; } catch {}
       return { books, loans, users, logins };
     },
     async createLoan(data) { const id = genId("L"); await setDoc("loans", id, data); return { id, ...data }; },

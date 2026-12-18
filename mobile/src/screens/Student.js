@@ -6,7 +6,7 @@ import { BookCover, Btn, Card, Chips, Empty, ErrorText, FadeIn, Field, Header, N
 import { C, DAY, daysBetween, fmtDate, fmtTime, majorOf, money, norm, shade, shadow, sod, weekday } from "../theme";
 import { LANGS, MAJORS, RULES, VHU_LIB_URL, langOf } from "../shared";
 import { Store } from "../store";
-import { availTag, available, booksOfMajor, fineDue, fineOf, isActive, isOverdue, isStaff, loanStatus } from "../logic";
+import { availTag, available, booksOfMajor, fineDue, fineOf, pts, isActive, isOverdue, isStaff, loanStatus } from "../logic";
 
 export function BellBtn() {
   const { notifs, openNotifs } = useApp();
@@ -66,7 +66,7 @@ export function Home() {
         </Tap>
       </Header>
       {!me.canBorrow && <Notice kind="warn" text="Tài khoản đang chờ thư viện cấp quyền mượn sách. Bạn vẫn xem được kho sách." />}
-      {overdue.length > 0 && <Notice kind="danger" text={`Bạn có ${overdue.length} sách quá hạn. Vui lòng trả sớm để tránh phí ${money(RULES.finePerDay)}/ngày.`} />}
+      {overdue.length > 0 && <Notice kind="danger" text={`Bạn có ${overdue.length} sách quá hạn. Vui lòng trả sớm, quá hạn bị trừ ${pts(RULES.penaltyPoints)} rèn luyện.`} />}
       {dueSoon.length > 0 && <Notice kind="warn" text={`Có ${dueSoon.length} sách sắp đến hạn trả.`} />}
 
       <View style={s.stats}>
@@ -160,7 +160,7 @@ export function MyLoans() {
   return (
     <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pull} />} contentContainerStyle={{ paddingBottom: 120 }}>
       <Header title="Phiếu mượn của tôi" subtitle={`${mine.length} phiếu · tối đa ${RULES.maxBooks} cuốn cùng lúc`} right={<BellBtn />} />
-      <Notice text={`Bạn tự chọn ngày nhận và ngày trả (tối đa ${RULES.maxDays} ngày). Thư viện nhắc trước hạn ${RULES.dueSoonDays} ngày. Mang thẻ sinh viên khi nhận sách. Phí trễ hạn ${money(RULES.finePerDay)}/ngày.${fine ? `\nBạn còn phí chưa nộp: ${money(fine)} – nộp tại quầy thư viện.` : ""}`} />
+      <Notice text={`Bạn tự chọn ngày nhận và ngày trả (tối đa ${RULES.maxDays} ngày). Thư viện nhắc trước hạn ${RULES.dueSoonDays} ngày. Mang thẻ sinh viên khi nhận sách. Trả quá hạn bị trừ ${pts(RULES.penaltyPoints)} rèn luyện mỗi phiếu.${fine ? `\nBạn đang bị trừ: ${pts(fine)} rèn luyện.` : ""}`} />
       {mine.length === 0 && <Empty title="Bạn chưa có phiếu mượn" text="Chọn sách trong kho và bấm “Đăng ký mượn”." action={<Btn title="Đến kho sách" onPress={() => go("books")} />} />}
       {groups.map(([title, list]) => (
         <Section key={title} title={`${title} (${list.length})`}>
@@ -205,8 +205,8 @@ export function LoanCard({ loan: l, index, onCancel, admin }) {
         {l.status === "borrowing" && (
           <View style={s.progress}><View style={[s.progressFill, { width: `${used * 100}%`, backgroundColor: left < 0 ? C.red : left <= RULES.dueSoonDays ? "#F5A524" : C.blue }]} /></View>
         )}
-        {l.status === "borrowing" && fineOf(l) > 0 && <Text style={{ color: C.red, fontSize: 12.5, marginTop: 6 }}>Phí trễ hạn: {money(fineOf(l))}</Text>}
-        {l.status === "returned" && fineOf(l) > 0 && <Text style={{ color: l.finePaid ? C.green : C.red, fontSize: 12.5, marginTop: 6 }}>Phí trễ hạn: {money(fineOf(l))} · {l.finePaid ? "đã nộp" : "chưa nộp"}</Text>}
+        {l.status === "borrowing" && fineOf(l) > 0 && <Text style={{ color: C.red, fontSize: 12.5, marginTop: 6 }}>Quá hạn: trừ {pts(fineOf(l))} rèn luyện</Text>}
+        {l.status === "returned" && fineOf(l) > 0 && <Text style={{ color: l.penaltyDone ? C.green : C.red, fontSize: 12.5, marginTop: 6 }}>Trừ {pts(fineOf(l))} rèn luyện · {l.penaltyDone ? "đã ghi nhận" : "chờ ghi nhận"}</Text>}
         {l.note ? <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>{l.status === "rejected" ? "Lý do: " : "Ghi chú: "}{l.note}</Text> : null}
         {onCancel && l.status === "pending" && <Btn title="Huỷ yêu cầu" kind="ghost" small onPress={onCancel} style={{ marginTop: 10, alignSelf: "flex-start" }} />}
       </Card>
@@ -331,7 +331,7 @@ export function BorrowSheet({ id, onClose }) {
       <Field label="Số điện thoại liên hệ" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
       <Field label="Ghi chú cho thư viện (không bắt buộc)" value={note} onChangeText={setNote} placeholder="VD: em nhận buổi chiều" />
       <ErrorText text={err} />
-      <Text style={{ color: C.muted, fontSize: 12, marginBottom: 12 }}>Tối đa {RULES.maxDays} ngày · Phí trễ hạn {money(RULES.finePerDay)}/ngày · Nhắc trước hạn {RULES.dueSoonDays} ngày.</Text>
+      <Text style={{ color: C.muted, fontSize: 12, marginBottom: 12 }}>Tối đa {RULES.maxDays} ngày · Quá hạn trừ {pts(RULES.penaltyPoints)} rèn luyện · Nhắc trước hạn {RULES.dueSoonDays} ngày.</Text>
       <Btn title="Gửi yêu cầu mượn" onPress={submit} loading={busy} />
     </Sheet>
   );
