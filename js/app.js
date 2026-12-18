@@ -197,6 +197,7 @@
       { r: "dashboard", ic: "chart", t: "Tổng quan" },
       { r: "admin-loans", ic: "list", t: "Phiếu mượn" },
       { r: "admin-books", ic: "book", t: "Kho sách" },
+      { r: "admin-users", ic: "users", t: "Sinh viên", side: "Cấp quyền mượn" },
       { r: "mobile", ic: "phone", t: "Ứng dụng" },
       { r: "profile", ic: "user", t: "Tài khoản" }
     ],
@@ -224,7 +225,7 @@
 
   function badgeFor(r) {
     if (isStaff() && r === "admin-loans") { const n = data.loans.filter((l) => l.status === "pending").length; return n ? `<span class="badge">${n}</span>` : ""; }
-    if (isAdmin() && r === "admin-users") { const n = data.users.filter((u) => u.role === "student" && !u.canBorrow && !u.locked).length; return n ? `<span class="badge">${n}</span>` : ""; }
+    if (isStaff() && r === "admin-users") { const n = data.users.filter((u) => u.role === "student" && !u.canBorrow && !u.locked).length; return n ? `<span class="badge">${n}</span>` : ""; }
     if (!isStaff() && r === "loans") { const n = data.loans.filter(isOverdue).length; return n ? `<span class="badge">${n}</span>` : ""; }
     return "";
   }
@@ -237,7 +238,7 @@
     $("#bottomNav").innerHTML = items.filter((n) => !n.sideOnly).map((n) => `<a href="#/${n.r}" class="${route === n.r ? "active" : ""}">${ic(n.ic)}${n.t}${badgeFor(n.r)}</a>`).join("");
   }
   function renderHeader(route) {
-    $("#pageTitle").textContent = TITLES[route] || "VHU Library";
+    $("#pageTitle").textContent = route === "admin-users" && !isAdmin() ? "Cấp quyền mượn sách" : TITLES[route] || "VHU Library";
     $("#userName").textContent = me.name;
     $("#userRole").textContent = me.role === "student" ? "MSSV " + me.mssv : ROLES[me.role].name;
     $("#userAvatar").textContent = initials(me.name);
@@ -622,7 +623,7 @@
       [overdue.length, "Phiếu đã quá hạn", "Liên hệ sinh viên trả sách", "#/admin-loans?tab=overdue", "#D93636"],
       [L.filter(fineDue).length, "Chờ ghi nhận trừ điểm rèn luyện", "Gửi danh sách cho Khoa rồi bấm “Đã trừ điểm”", "#/admin-loans?tab=fine", "#B42318"]
     ];
-    if (isAdmin()) todo.splice(1, 0, [waitingUsers.length, "Tài khoản chờ cấp quyền", "Xác minh MSSV và cấp quyền mượn", "#/admin-users?f=waiting", "#5B4FD6"]);
+    todo.splice(1, 0, [waitingUsers.length, "Tài khoản chờ cấp quyền", "Xác minh MSSV và cấp quyền mượn", "#/admin-users?f=waiting", "#5B4FD6"]);
     const recent = data.logins.slice(0, 6);
     return `
       <section class="hero" style="padding:26px 30px">
@@ -812,10 +813,12 @@
 
   /* ---- Người dùng & phân quyền ---- */
   VIEWS["admin-users"] = (params) => {
-    const f = params.get("f") || "all";
-    const tabs = [["all", "Tất cả"], ["waiting", "Chờ cấp quyền"], ["student", "Sinh viên"], ["staff", "Quản trị / Thủ thư"], ["locked", "Đã khoá"]];
+    const f = params.get("f") || (isAdmin() ? "all" : "waiting");
+    const tabs = isAdmin()
+      ? [["all", "Tất cả"], ["waiting", "Chờ cấp quyền"], ["student", "Sinh viên"], ["staff", "Quản trị / Thủ thư"], ["locked", "Đã khoá"]]
+      : [["waiting", "Chờ cấp quyền"], ["student", "Tất cả sinh viên"]];
     return `
-      <div class="notice"><div><b>Phân quyền:</b> ${Object.values(ROLES).map((r) => `<b>${r.name}</b> – ${r.desc}`).join(" · ")}. Bật <b>“Quyền mượn”</b> để sinh viên được đăng ký mượn sách.</div></div>
+      <div class="notice"><div>${isAdmin() ? `<b>Phân quyền:</b> ${Object.values(ROLES).map((r) => `<b>${r.name}</b> – ${r.desc}`).join(" · ")}. ` : "Kiểm tra MSSV rồi "}Bật <b>“Quyền mượn”</b> để sinh viên được đăng ký mượn sách.</div></div>
       <div class="toolbar">
         <div class="search">${ic("search")}<input id="userSearch" placeholder="Tìm theo tên, MSSV, email..." /></div>
         <button class="btn btn-success" data-grant-all>Cấp quyền cho tất cả tài khoản chờ</button>
@@ -828,9 +831,9 @@
     f === "student" ? u.role === "student" :
     f === "staff" ? u.role !== "student" :
     f === "locked" ? u.locked : true;
-  const isProtected = (u) => ADMIN_UIDS.includes(u.id) || u.id === me.id;
+  const isProtected = (u) => ADMIN_UIDS.includes(u.id) || u.id === me.id || (!isAdmin() && u.role !== "student");
   function drawUsers(params) {
-    let f = (params && params.get("f")) || "all";
+    let f = (params && params.get("f")) || (isAdmin() ? "all" : "waiting");
     const draw = () => {
       const q = norm($("#userSearch").value);
       const list = data.users.filter(userFilter(f)).filter((u) => !q || norm(`${u.name} ${u.mssv} ${u.email} ${u.contactEmail}`).includes(q))
@@ -845,12 +848,12 @@
           return `<tr style="--i:${Math.min(i, 15)}">
             <td><div class="cell"><div class="avatar" style="width:36px;height:36px;font-size:14px">${initials(u.name)}</div><div><b>${esc(u.name)}</b><small>${u.role === "student" ? "MSSV " + esc(u.mssv) : esc(u.email)}${u.phone ? " · " + esc(u.phone) : ""}</small></div></div></td>
             <td>${u.major ? `<span class="tag tag-blue plain">${majorOf(u.major).short}</span>` : "—"}</td>
-            <td><select class="role-select" data-role="${esc(u.id)}" ${prot ? "disabled" : ""}>${Object.entries(ROLES).map(([k, r]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${r.name}</option>`).join("")}</select></td>
+            <td>${!isAdmin() ? esc(ROLES[u.role] ? ROLES[u.role].name : u.role) : `<select class="role-select" data-role="${esc(u.id)}" ${prot ? "disabled" : ""}>${Object.entries(ROLES).map(([k, r]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${r.name}</option>`).join("")}</select>`}</td>
             <td><label class="switch" title="Quyền mượn sách"><input type="checkbox" data-can="${esc(u.id)}" ${u.canBorrow ? "checked" : ""} ${prot ? "disabled" : ""}/><span></span></label></td>
             <td>${act} đang mượn${ov ? `<br/><small style="color:var(--red)">${ov} quá hạn</small>` : ""}</td>
             <td>${u.lastLogin ? `${ago(u.lastLogin)}<br/><small class="muted">${u.loginCount || 0} lần</small>` : `<span class="muted">Chưa đăng nhập</span>`}</td>
             <td>${u.locked ? `<span class="tag tag-red">Đã khoá</span>` : u.role === "student" && !u.canBorrow ? `<span class="tag tag-amber">Chờ cấp quyền</span>` : `<span class="tag tag-green">Hoạt động</span>`}</td>
-            <td><div class="actions"><button class="btn btn-ghost btn-sm" data-user-loans="${esc(u.id)}">Phiếu</button>${prot ? "" : `<button class="btn ${u.locked ? "btn-success" : "btn-danger"} btn-sm" data-lock="${esc(u.id)}">${u.locked ? "Mở khoá" : "Khoá"}</button>`}</div></td>
+            <td><div class="actions"><button class="btn btn-ghost btn-sm" data-user-loans="${esc(u.id)}">Phiếu</button>${prot || !isAdmin() ? "" : `<button class="btn ${u.locked ? "btn-success" : "btn-danger"} btn-sm" data-lock="${esc(u.id)}">${u.locked ? "Mở khoá" : "Khoá"}</button>`}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>` : `<div class="empty"><b>Không có người dùng</b>Không có tài khoản phù hợp bộ lọc.</div>`;
     };
@@ -909,7 +912,7 @@
       const p = data.loans.filter((l) => l.status === "pending");
       if (p.length) out.push({ c: "amber", t: `<b>${p.length}</b> yêu cầu mượn đang chờ duyệt`, link: "#/admin-loans?tab=pending" });
       const w = data.users.filter((u) => u.role === "student" && !u.canBorrow && !u.locked);
-      if (isAdmin() && w.length) out.push({ c: "", t: `<b>${w.length}</b> tài khoản sinh viên mới chờ cấp quyền mượn`, link: "#/admin-users?f=waiting" });
+      if (w.length) out.push({ c: "", t: `<b>${w.length}</b> tài khoản sinh viên mới chờ cấp quyền mượn`, link: "#/admin-users?f=waiting" });
       const pick = data.loans.filter((l) => l.status === "borrowing" && sod(l.borrowDate) === today);
       if (pick.length) out.push({ c: "", t: `<b>${pick.length}</b> sinh viên hẹn nhận sách hôm nay`, link: "#/admin-loans?tab=today" });
       const soon = data.loans.filter((l) => l.status === "borrowing" && !isOverdue(l) && daysBetween(Date.now(), l.dueDate) <= RULES.dueSoonDays);
@@ -1060,6 +1063,7 @@
       return;
     }
     if (d.lock) {
+      if (!isAdmin()) return;
       const u = getUser(d.lock);
       if (await act(t, async () => { await Store.updateUser(u.id, { locked: !u.locked }); await refresh(); }, u.locked ? `Đã mở khoá ${esc(u.name)}.` : `Đã khoá ${esc(u.name)}.`)) drawUsersKeep();
       return;
@@ -1109,6 +1113,7 @@
   document.addEventListener("change", async (e) => {
     const t = e.target;
     if (t.dataset.role) {
+      if (!isAdmin()) return;
       const u = getUser(t.dataset.role);
       const role = t.value;
       const patch = { role, ...(role !== "student" ? { canBorrow: true } : {}) };

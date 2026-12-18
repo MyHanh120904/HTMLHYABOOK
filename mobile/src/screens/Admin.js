@@ -25,7 +25,7 @@ export function Dashboard() {
   const max = Math.max(1, commonN, ...stats.map((x) => x.n));
   const todo = [
     [pending.length, "Yêu cầu mượn chờ duyệt", "#F5A524", () => go("loans", "pending")],
-    ...(isAdmin(me) ? [[waiting.length, "Tài khoản chờ cấp quyền", "#5B4FD6", () => go("users", "waiting")]] : []),
+    ...(true ? [[waiting.length, "Tài khoản chờ cấp quyền", "#5B4FD6", () => go("users", "waiting")]] : []),
     [today.length, "Sinh viên nhận sách hôm nay", C.blue, () => go("loans", "today")],
     [soon.length, `Sắp đến hạn trả (≤ ${RULES.dueSoonDays} ngày)`, "#0E8BA8", () => go("loans", "soon")],
     [overdue.length, "Phiếu đã quá hạn", C.red, () => go("loans", "overdue")],
@@ -343,7 +343,8 @@ export function BookFormSheet({ id, visible, onClose }) {
 /* ================= NGƯỜI DÙNG & PHÂN QUYỀN ================= */
 export function AdminUsers() {
   const { me, data, filter, refreshing, pull, run, ask } = useApp();
-  const [tab, setTab] = useState(filter || "all");
+  const admin = isAdmin(me);
+  const [tab, setTab] = useState(filter || (admin ? "all" : "waiting"));
   const [q, setQ] = useState("");
   const [detail, setDetail] = useState(null);
   React.useEffect(() => { if (filter) setTab(filter); }, [filter]);
@@ -354,7 +355,9 @@ export function AdminUsers() {
     staff: (u) => u.role !== "student",
     locked: (u) => u.locked
   };
-  const tabs = [["all", "Tất cả"], ["waiting", "Chờ cấp quyền"], ["student", "Sinh viên"], ["staff", "Quản trị / Thủ thư"], ["locked", "Đã khoá"], ["logins", "Lịch sử đăng nhập"]];
+  const tabs = admin
+    ? [["all", "Tất cả"], ["waiting", "Chờ cấp quyền"], ["student", "Sinh viên"], ["staff", "Quản trị / Thủ thư"], ["locked", "Đã khoá"], ["logins", "Lịch sử đăng nhập"]]
+    : [["waiting", "Chờ cấp quyền"], ["student", "Tất cả sinh viên"]]; // thủ thư: chỉ cấp quyền mượn
   const users = tab === "logins" ? [] : data.users.filter(F[tab]).filter((u) => !q || norm(`${u.name} ${u.mssv} ${u.email} ${u.contactEmail}`).includes(norm(q)))
     .sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0));
   const logins = tab === "logins" ? data.logins.filter((g) => !q || norm(`${g.name} ${g.mssv} ${g.email}`).includes(norm(q))) : [];
@@ -366,7 +369,7 @@ export function AdminUsers() {
   };
   return (
     <View style={{ flex: 1 }}>
-      <Header title="Người dùng & phân quyền" subtitle={`${data.users.length} tài khoản · ${waiting.length} chờ cấp quyền`} right={<BellBtn />}>
+      <Header title={admin ? "Người dùng & phân quyền" : "Cấp quyền mượn sách"} subtitle={admin ? `${data.users.length} tài khoản · ${waiting.length} chờ cấp quyền` : `${data.users.filter(F.student).length} sinh viên · ${waiting.length} chờ cấp quyền`} right={<BellBtn />}>
         <TextInput value={q} onChangeText={setQ} placeholder="Tìm theo tên, MSSV, email..." placeholderTextColor={C.muted} style={s.searchInput} />
       </Header>
       <View style={{ paddingTop: 12 }}>
@@ -409,7 +412,7 @@ function LoginRowFull({ g, index }) {
   );
 }
 
-const isProtected = (u, me) => ADMIN_UIDS.includes(u.id) || u.id === me.id;
+const isProtected = (u, me) => ADMIN_UIDS.includes(u.id) || u.id === me.id || (!isAdmin(me) && u.role !== "student");
 
 function UserCard({ u, index, onOpen }) {
   const { me, data, run } = useApp();
@@ -470,6 +473,7 @@ function UserSheet({ id, onClose }) {
           <View key={k} style={s.infoRow}><Text style={{ color: C.muted }}>{k}</Text><Text style={{ fontWeight: "700", color: C.text, flexShrink: 1, textAlign: "right" }}>{v}</Text></View>
         ))}
       </View>
+      {isAdmin(me) && <>
       <Text style={[s.label, { marginTop: 16 }]}>Phân quyền</Text>
       {prot && <Text style={{ color: C.muted, fontSize: 12.5, marginBottom: 8 }}>Tài khoản quản trị chính – không thể đổi quyền.</Text>}
       <View style={{ gap: 8 }}>
@@ -482,11 +486,12 @@ function UserSheet({ id, onClose }) {
           </Tap>
         ))}
       </View>
+      </>}
       <View style={[s.infoRow, { marginTop: 14, borderBottomWidth: 0 }]}>
         <Text style={{ fontWeight: "700", color: C.navy }}>Quyền mượn sách</Text>
         <Switch value={!!u.canBorrow} disabled={prot} onChange={(v) => run(() => Store.updateUser(u.id, { canBorrow: v }), v ? "Đã cấp quyền mượn." : "Đã thu hồi quyền mượn.")} />
       </View>
-      {!prot && <Btn title={u.locked ? "Mở khoá tài khoản" : "Khoá tài khoản"} kind={u.locked ? "success" : "danger"} onPress={lock} style={{ marginTop: 8 }} />}
+      {!prot && isAdmin(me) && <Btn title={u.locked ? "Mở khoá tài khoản" : "Khoá tài khoản"} kind={u.locked ? "success" : "danger"} onPress={lock} style={{ marginTop: 8 }} />}
       <Text style={[s.label, { marginTop: 20 }]}>Phiếu mượn ({loans.length})</Text>
       <View style={{ gap: 10 }}>{loans.length ? loans.map((l, i) => <LoanCard key={l.id} loan={l} index={i} />) : <Text style={{ color: C.muted }}>Chưa có phiếu mượn.</Text>}</View>
     </Sheet>

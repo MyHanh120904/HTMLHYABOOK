@@ -27,7 +27,7 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
 
 const TABS = {
   student: [["home", "Trang chủ"], ["books", "Kho sách"], ["loans", "Phiếu mượn"], ["profile", "Tài khoản"]],
-  librarian: [["dashboard", "Tổng quan"], ["loans", "Phiếu mượn"], ["books", "Kho sách"], ["profile", "Tài khoản"]],
+  librarian: [["dashboard", "Tổng quan"], ["loans", "Phiếu"], ["books", "Sách"], ["users", "Sinh viên"], ["profile", "Tài khoản"]],
   admin: [["dashboard", "Tổng quan"], ["loans", "Phiếu"], ["books", "Sách"], ["users", "Người dùng"], ["profile", "Tài khoản"]]
 };
 

@@ -19,8 +19,8 @@ service cloud.firestore {
 
     // ---------- Người dùng ----------
     match /users/{uid} {
-      // Chỉ quản trị viên xem được danh sách người dùng; thủ thư / sinh viên chỉ xem hồ sơ của mình
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Quản trị viên xem mọi tài khoản; thủ thư chỉ xem tài khoản sinh viên (để cấp quyền mượn)
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || (isStaff() && resource.data.role == 'student'));
       // Tự tạo hồ sơ khi đăng ký: sinh viên luôn bắt đầu "chờ cấp quyền"
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.email == request.auth.token.email
@@ -29,8 +29,11 @@ service cloud.firestore {
           || (isOwner() && request.resource.data.role == 'admin')
         );
       // Quản trị viên sửa được mọi thứ (phân quyền, cấp quyền mượn, khoá).
+      // Thủ thư chỉ bật / tắt quyền mượn của sinh viên (không đổi quyền, không khoá, không sửa quản trị viên).
       // Người dùng chỉ sửa được thông tin cá nhân của chính mình.
       allow update: if isAdmin()
+        || (isStaff() && resource.data.role == 'student' && request.resource.data.role == 'student'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['canBorrow']))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['name', 'phone', 'contactEmail', 'major', 'lastLogin', 'loginCount']));

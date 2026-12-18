@@ -57,7 +57,7 @@ export function notifications(me, data) {
     const p = data.loans.filter((l) => l.status === "pending").length;
     if (p) out.push({ color: "#F5A524", text: `${p} yêu cầu mượn đang chờ duyệt`, go: ["loans", "pending"] });
     const w = data.users.filter((u) => u.role === "student" && !u.canBorrow && !u.locked).length;
-    if (isAdmin(me) && w) out.push({ color: "#5B4FD6", text: `${w} tài khoản sinh viên mới chờ cấp quyền mượn`, go: ["users", "waiting"] });
+    if (w) out.push({ color: "#5B4FD6", text: `${w} tài khoản sinh viên mới chờ cấp quyền mượn`, go: ["users", "waiting"] });
     const pick = data.loans.filter((l) => l.status === "borrowing" && sod(l.borrowDate) === today).length;
     if (pick) out.push({ color: "#1565D8", text: `${pick} sinh viên hẹn nhận sách hôm nay`, go: ["loans", "today"] });
     data.loans.filter((l) => l.status === "borrowing" && !isOverdue(l) && daysBetween(Date.now(), l.dueDate) <= RULES.dueSoonDays).slice(0, 5)
