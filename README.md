@@ -56,3 +56,6 @@ Xem [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
 1. Phòng CNTT của trường tạo bản ghi DNS: `CNAME  maittx  →  myhanh120904.github.io`
 2. Tạo file `CNAME` ở thư mục gốc repo, nội dung một dòng: `maittx.vhu.edu.vn`
 3. GitHub → Settings → Pages → Custom domain: `maittx.vhu.edu.vn` → Save → tick **Enforce HTTPS**.
+
+## Mở app bằng Expo Go (link cố định)
+Quét mã QR ở trang **Ứng dụng** trên web, hoặc mở link: `exp://u.expo.dev/aab3cc6d-dd4b-4f41-be00-923ed587e4ce?channel-name=preview&runtime-version=exposdk:58.0.0`

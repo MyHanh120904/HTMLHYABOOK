@@ -497,3 +497,9 @@ tbody tr:hover { background: #F8FBFF; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Mã QR mở app bằng Expo Go */
+.qr-box { display: flex; align-items: center; gap: 14px; margin: 16px 0 6px; padding: 12px; border: 1px solid var(--line, #E3EAF5); border-radius: 16px; background: #fff; max-width: 460px; }
+.qr-box img { width: 112px; height: 112px; flex: none; border-radius: 8px; }
+.qr-box b { display: block; color: var(--navy); margin-bottom: 4px; }
+.qr-box span { font-size: 13px; color: #5B6B85; }

@@ -533,10 +533,11 @@
         <p class="muted" style="max-width:560px">Ứng dụng di động viết bằng <b>React Native (Expo)</b>, dùng chung tài khoản và dữ liệu với trang web. Khung bên cạnh đang chạy trực tiếp bản app – bạn có thể đăng nhập và bấm thử.</p>
         <ul class="steps">
           <li><div><b>Android:</b> bấm “Tải file APK”, mở file vừa tải và chọn Cài đặt (cho phép “cài ứng dụng không rõ nguồn” nếu máy hỏi).</div></li>
-          <li><div><b>iPhone (Expo Go):</b> cài Expo Go từ App Store, quét mã QR do nhóm phát triển cung cấp để mở app.</div></li>
+          <li><div><b>iPhone / Android (Expo Go):</b> cài <b>Expo Go</b> từ App Store / CH Play, rồi mở Camera (iPhone) hoặc Expo Go (Android) quét mã QR bên dưới.</div></li>
           <li><div><b>iPhone (không cần cài):</b> mở trang web này bằng Safari → nút Chia sẻ → <b>Thêm vào Màn hình chính</b>. App sẽ mở toàn màn hình với icon VHU.</div></li>
           <li><div>Đăng nhập bằng <b>MSSV</b> (sinh viên) hoặc <b>email</b> (quản trị viên) giống như trên web.</div></li>
         </ul>
+        <div class="qr-box"><img src="assets/img/expo-go-qr.png" alt="Mã QR mở app bằng Expo Go" /><div><b>Quét để mở app bằng Expo Go</b><span>Mở lại Expo Go là có bản mới nhất, không cần quét lại.</span></div></div>
         <div class="detail-actions">
           <a class="btn btn-primary btn-lg hidden" id="apkBtnPage" href="${esc(APK_URL)}" download>Tải file APK cho Android</a>
           <a class="btn btn-outline btn-lg" href="app/index.html" target="_blank" rel="noopener" id="openFlutter">Mở bản app toàn màn hình ↗</a>
@@ -1133,7 +1134,8 @@
     $("#apkLinkHero").classList.add("hidden");
     checkApk().then((ok) => ok && $("#apkLinkHero").classList.remove("hidden"));
     $("#previewAppBtn").onclick = () => openModal(`<div class="center"><h3 class="modal-title" style="padding:0">Giao diện ứng dụng VHU Library</h3>
-      <div style="display:flex;justify-content:center;padding:8px 0 4px"><div class="phone"><div class="phone-notch"></div><div class="phone-screen" id="modalPhone"></div></div></div></div>`, "sm") || fillPhone($("#modalPhone"));
+      <div style="display:flex;justify-content:center;padding:8px 0 4px"><div class="phone"><div class="phone-notch"></div><div class="phone-screen" id="modalPhone"></div></div></div>
+      <div class="qr-box" style="justify-content:center;text-align:left"><img src="assets/img/expo-go-qr.png" alt="Mã QR mở app bằng Expo Go" /><div><b>Mở trên điện thoại bằng Expo Go</b><span>Cài Expo Go, rồi dùng Camera iPhone (hoặc Expo Go trên Android) quét mã này.</span></div></div></div>`, "sm") || fillPhone($("#modalPhone"));
     $$("[data-auth-tab]").forEach((b) => b.onclick = () => {
       const reg = b.dataset.authTab === "register";
       $$("[data-auth-tab]").forEach((x) => x.classList.toggle("active", x === b));
