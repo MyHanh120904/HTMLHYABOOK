@@ -41,7 +41,7 @@ jobs:
       - name: Gom file trang web
         run: |
           mkdir -p _site
-          cp -r index.html manifest.json sw.js css js assets _site/
+          cp -r index.html phone.html manifest.json sw.js css js assets _site/
           cp -r mobile/dist _site/app
           touch _site/.nojekyll
           if [ -s CNAME ]; then cp CNAME _site/CNAME; fi

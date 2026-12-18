@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VHU Library – Xem app trên khung điện thoại</title>
+  <link rel="icon" type="image/png" href="assets/img/logo-vhu-tron.png" />
+  <style>
+    /* Trang chỉ có khung điện thoại chạy app (bản web của app Expo trong thư mục app/).
+       Dùng để mở cạnh code trong VS Code: Ctrl+Shift+P → "Simple Browser: Show" → dán link trang này. */
+    html, body { margin: 0; height: 100%; }
+    body { display: flex; align-items: center; justify-content: center; overflow: hidden;
+      background: radial-gradient(circle at 30% 20%, #2D7FF9 0, #1565D8 35%, #0A3A82 100%); font-family: system-ui, sans-serif; }
+    .wrap { transform-origin: center center; }
+    .phone { position: relative; width: 414px; height: 868px; border-radius: 58px; background: #0B1220; padding: 12px; box-sizing: border-box;
+      box-shadow: 0 0 0 2px #2A3550, 0 40px 90px -20px rgba(0,0,0,.6), inset 0 0 0 2px #1C2537; }
+    .phone::before { content: ""; position: absolute; right: -4px; top: 170px; width: 4px; height: 90px; border-radius: 0 4px 4px 0; background: #2A3550; }
+    .notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 150px; height: 30px; background: #0B1220; border-radius: 0 0 18px 18px; z-index: 2; }
+    .screen { width: 390px; height: 844px; border-radius: 46px; overflow: hidden; background: #fff; }
+    iframe { width: 390px; height: 844px; border: 0; display: block; }
+    .bar { position: fixed; top: 10px; right: 12px; display: flex; gap: 8px; }
+    .bar button { border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 700; color: #0A3A82; background: rgba(255,255,255,.9); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="bar"><button id="reload" title="Tải lại app">Tải lại</button></div>
+  <div class="wrap" id="wrap">
+    <div class="phone"><div class="notch"></div><div class="screen"><iframe id="app" src="app/" title="Ứng dụng VHU Library"></iframe></div></div>
+  </div>
+  <script>
+    // Thu nhỏ khung cho vừa cửa sổ (khung bên cạnh code thường hẹp)
+    const wrap = document.getElementById("wrap");
+    const fit = () => { const s = Math.min(1, (innerWidth - 24) / 414, (innerHeight - 24) / 868); wrap.style.transform = `scale(${s})`; };
+    addEventListener("resize", fit); fit();
+    document.getElementById("reload").onclick = () => { const f = document.getElementById("app"); f.src = f.src; };
+  </script>
+</body>
+</html>
