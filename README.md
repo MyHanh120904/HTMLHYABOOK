@@ -44,7 +44,7 @@ Nhấp đúp `chay-web.bat` (Windows) → trình duyệt mở `http://localhost:
 
 ## File APK Android
 Mỗi lần đẩy code lên nhánh `main`, GitHub Actions tự build:
-- Trang web: https://vhulibrary.netlify.app/ (Netlify tự build từ repo theo `netlify.toml`)
+- Trang web: https://vhulibrary.vercel.app/ (Vercel tự build từ repo theo `vercel.json`)
 - APK: mục **Releases** của repo (workflow `apk.yml`)
 
 Bật 1 lần: GitHub → **Settings → Pages → Source: GitHub Actions**.
@@ -54,7 +54,7 @@ Xem [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
 
 ## Tên miền riêng (VD `maittx.vhu.edu.vn`)
 1. Netlify → **Domain management** → **Add a domain** → `maittx.vhu.edu.vn`.
-2. Phòng CNTT của trường tạo bản ghi DNS: `CNAME  maittx  →  vhulibrary.netlify.app`
+2. Phòng CNTT của trường tạo bản ghi DNS: `CNAME  maittx  →  cname.vercel-dns.com` (thêm tên miền trong Vercel → Project → Settings → Domains)
 3. Netlify tự cấp HTTPS.
 
 ## Mở app bằng Expo Go (link cố định)
