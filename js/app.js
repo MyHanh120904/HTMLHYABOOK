@@ -9,6 +9,8 @@
   /* ---------------- Tiện ích ---------------- */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // Chỉ cho phép link https (chặn javascript:, data:...)
+  const safeLink = (u) => { try { const x = new URL(String(u || "")); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const sod = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const daysBetween = (a, b) => Math.round((sod(b) - sod(a)) / DAY);
@@ -302,7 +304,7 @@
       </section>` : ""}
 
       ${myMajor.length ? `<section class="section">
-        <div class="section-head"><h2>Dành cho ngành ${esc(majorOf(me.major).name)}</h2><a href="#/books?major=${me.major}">Xem thêm →</a></div>
+        <div class="section-head"><h2>Dành cho ngành ${esc(majorOf(me.major).name)}</h2><a href="#/books?major=${esc(me.major)}">Xem thêm →</a></div>
         <div class="books">${myMajor.map(bookCard).join("")}</div>
       </section>` : ""}
 
@@ -328,7 +330,7 @@
       </div>
       <div class="chips" id="majorChips">
         <button class="chip ${major === "all" ? "active" : ""}" data-major="all">Tất cả <span class="n">${data.books.length}</span></button>
-        ${MAJORS.map((m) => `<button class="chip ${major === m.id ? "active" : ""}" data-major="${m.id}">${m.name} <span class="n">${booksOfMajor(m.id).length}</span></button>`).join("")}
+        ${MAJORS.map((m) => `<button class="chip ${major === m.id ? "active" : ""}" data-major="${esc(m.id)}">${m.name} <span class="n">${booksOfMajor(m.id).length}</span></button>`).join("")}
       </div>
       <p class="muted" id="bookCount" style="margin-bottom:12px;font-size:14px"></p>
       <div class="books" id="bookGrid"></div>`;
@@ -381,7 +383,7 @@
     const left = daysBetween(Date.now(), l.dueDate);
     if (l.status === "pending") {
       meta = `<span>Ngày nhận: <b>${fmtDate(l.borrowDate)}</b></span><span>Ngày trả: <b>${fmtDate(l.dueDate)}</b></span><span>Gửi lúc ${fmtTime(l.requestDate)}</span>`;
-      action = `<button class="btn btn-ghost btn-sm" data-cancel="${l.id}">Huỷ yêu cầu</button>`;
+      action = `<button class="btn btn-ghost btn-sm" data-cancel="${esc(l.id)}">Huỷ yêu cầu</button>`;
     } else if (l.status === "borrowing") {
       const total = Math.max(1, l.dueDate - l.borrowDate);
       const used = Math.min(1, Math.max(0, (Date.now() - l.borrowDate) / total));
@@ -432,7 +434,7 @@
             <div><small>Còn / Tổng số bản</small><b>${a} / ${esc(b.qty)}</b></div>
           </div>
           <div class="detail-actions">${main}
-            <a class="btn btn-outline" target="_blank" rel="noopener" href="${esc(b.link || VHU_LIB_URL)}">${b.link ? "Đọc bản điện tử (lib.vhu.edu.vn)" : "Tra cứu tại lib.vhu.edu.vn"} ↗</a>
+            <a class="btn btn-outline" target="_blank" rel="noopener" href="${esc(safeLink(b.link) || VHU_LIB_URL)}">${safeLink(b.link) ? "Đọc bản điện tử (lib.vhu.edu.vn)" : "Tra cứu tại lib.vhu.edu.vn"} ↗</a>
           </div>
         </div>
       </div>`);
@@ -696,8 +698,8 @@
         const b = getBook(l.bookId);
         const left = daysBetween(Date.now(), l.dueDate);
         let a = "";
-        if (l.status === "pending") a = `<button class="btn btn-success btn-sm" data-approve="${l.id}">Duyệt</button><button class="btn btn-danger btn-sm" data-reject="${l.id}">Từ chối</button>`;
-        else if (l.status === "borrowing") a = `<button class="btn btn-primary btn-sm" data-return="${l.id}">Đã trả sách</button><button class="btn btn-ghost btn-sm" data-extend="${l.id}">Gia hạn</button>`;
+        if (l.status === "pending") a = `<button class="btn btn-success btn-sm" data-approve="${esc(l.id)}">Duyệt</button><button class="btn btn-danger btn-sm" data-reject="${esc(l.id)}">Từ chối</button>`;
+        else if (l.status === "borrowing") a = `<button class="btn btn-primary btn-sm" data-return="${esc(l.id)}">Đã trả sách</button><button class="btn btn-ghost btn-sm" data-extend="${esc(l.id)}">Gia hạn</button>`;
         else a = `<span class="muted" style="font-size:13px">${l.status === "returned" ? "Trả " + fmtDate(l.returnedAt) : esc(l.note || "—")}</span>`;
         return `<tr style="--i:${Math.min(i, 15)}">
           <td><b>${esc(l.userName)}</b><br/><small class="muted">${esc(l.mssv)}${l.phone ? " · " + esc(l.phone) : ""}</small></td>
@@ -713,7 +715,7 @@
   VIEWS["admin-books"] = () => `
     <div class="toolbar">
       <div class="search">${ic("search")}<input id="adminBookSearch" placeholder="Tìm sách theo tên, tác giả, mã..." /></div>
-      <select id="adminBookMajor"><option value="">Tất cả ngành</option><option value="all">Bắt buộc chung</option>${MAJORS.map((m) => `<option value="${m.id}">${m.name}</option>`).join("")}</select>
+      <select id="adminBookMajor"><option value="">Tất cả ngành</option><option value="all">Bắt buộc chung</option>${MAJORS.map((m) => `<option value="${esc(m.id)}">${m.name}</option>`).join("")}</select>
       <button class="btn btn-primary" data-add-book>+ Thêm sách</button>
     </div>
     ${data.books.length === 0 && isAdmin() && Store.mode === "firebase" ? `<div class="notice warn"><div>Kho sách trên Firebase đang trống. <button class="btn btn-primary btn-sm" data-seed>Nạp ${SEED_BOOKS.length} sách mẫu</button></div></div>` : ""}
@@ -747,7 +749,7 @@
       <form class="form" id="bookForm" data-id="${id ? esc(id) : ""}">
         <div class="row-2">
           <label>Mã sách<input name="id" value="${esc(b.id)}" ${id ? "readonly" : ""} required pattern="[A-Za-z0-9_-]+" /></label>
-          <label>Chuyên ngành<select name="major"><option value="all" ${b.major === "all" ? "selected" : ""}>Bắt buộc chung (5 ngành)</option>${MAJORS.map((m) => `<option value="${m.id}" ${m.id === b.major ? "selected" : ""}>${m.name}</option>`).join("")}</select></label>
+          <label>Chuyên ngành<select name="major"><option value="all" ${b.major === "all" ? "selected" : ""}>Bắt buộc chung (5 ngành)</option>${MAJORS.map((m) => `<option value="${esc(m.id)}" ${m.id === b.major ? "selected" : ""}>${m.name}</option>`).join("")}</select></label>
         </div>
         <label>Tên sách<input name="title" value="${esc(b.title)}" required /></label>
         <label>Tác giả<input name="author" value="${esc(b.author)}" required /></label>
@@ -824,12 +826,12 @@
           return `<tr style="--i:${Math.min(i, 15)}">
             <td><div class="cell"><div class="avatar" style="width:36px;height:36px;font-size:14px">${initials(u.name)}</div><div><b>${esc(u.name)}</b><small>${u.role === "student" ? "MSSV " + esc(u.mssv) : esc(u.email)}${u.phone ? " · " + esc(u.phone) : ""}</small></div></div></td>
             <td>${u.major ? `<span class="tag tag-blue plain">${majorOf(u.major).short}</span>` : "—"}</td>
-            <td><select class="role-select" data-role="${u.id}" ${prot ? "disabled" : ""}>${Object.entries(ROLES).map(([k, r]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${r.name}</option>`).join("")}</select></td>
-            <td><label class="switch" title="Quyền mượn sách"><input type="checkbox" data-can="${u.id}" ${u.canBorrow ? "checked" : ""} ${prot ? "disabled" : ""}/><span></span></label></td>
+            <td><select class="role-select" data-role="${esc(u.id)}" ${prot ? "disabled" : ""}>${Object.entries(ROLES).map(([k, r]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${r.name}</option>`).join("")}</select></td>
+            <td><label class="switch" title="Quyền mượn sách"><input type="checkbox" data-can="${esc(u.id)}" ${u.canBorrow ? "checked" : ""} ${prot ? "disabled" : ""}/><span></span></label></td>
             <td>${act} đang mượn${ov ? `<br/><small style="color:var(--red)">${ov} quá hạn</small>` : ""}</td>
             <td>${u.lastLogin ? `${ago(u.lastLogin)}<br/><small class="muted">${u.loginCount || 0} lần</small>` : `<span class="muted">Chưa đăng nhập</span>`}</td>
             <td>${u.locked ? `<span class="tag tag-red">Đã khoá</span>` : u.role === "student" && !u.canBorrow ? `<span class="tag tag-amber">Chờ cấp quyền</span>` : `<span class="tag tag-green">Hoạt động</span>`}</td>
-            <td><div class="actions"><button class="btn btn-ghost btn-sm" data-user-loans="${u.id}">Phiếu</button>${prot ? "" : `<button class="btn ${u.locked ? "btn-success" : "btn-danger"} btn-sm" data-lock="${u.id}">${u.locked ? "Mở khoá" : "Khoá"}</button>`}</div></td>
+            <td><div class="actions"><button class="btn btn-ghost btn-sm" data-user-loans="${esc(u.id)}">Phiếu</button>${prot ? "" : `<button class="btn ${u.locked ? "btn-success" : "btn-danger"} btn-sm" data-lock="${esc(u.id)}">${u.locked ? "Mở khoá" : "Khoá"}</button>`}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>` : `<div class="empty"><b>Không có người dùng</b>Không có tài khoản phù hợp bộ lọc.</div>`;
     };
@@ -986,7 +988,7 @@
     }
     if (d.reject) {
       openModal(`<h3 class="modal-title">Từ chối yêu cầu mượn</h3>
-        <form class="form" id="rejectForm" data-id="${d.reject}">
+        <form class="form" id="rejectForm" data-id="${esc(d.reject)}">
           <label>Lý do (sinh viên sẽ thấy)<select name="note">
             <option>Sách đang tạm hết hoặc bảo trì</option><option>Sinh viên còn sách quá hạn chưa trả</option><option>Thông tin sinh viên chưa hợp lệ</option><option>Ngày nhận / trả không phù hợp</option>
           </select></label>
@@ -1009,7 +1011,7 @@
       const l = findLoan(d.extend);
       openModal(`<h3 class="modal-title">Gia hạn phiếu mượn</h3>
         <p class="muted" style="margin-bottom:14px">${esc(l.userName)} · ${esc(l.bookTitle)} · hạn hiện tại ${fmtDate(l.dueDate)}</p>
-        <form class="form" id="extendForm" data-id="${l.id}">
+        <form class="form" id="extendForm" data-id="${esc(l.id)}">
           <label>Hạn trả mới<input type="date" name="due" required value="${toInput(Math.max(l.dueDate, Date.now()) + 7 * DAY)}" min="${toInput(Date.now() + DAY)}" /></label>
           <div class="detail-actions" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Huỷ</button><button class="btn btn-primary" type="submit">Lưu hạn mới</button></div>
         </form>`, "sm");
@@ -1062,7 +1064,7 @@
       openModal(`<h3 class="modal-title">Sửa thông tin cá nhân</h3>
         <form class="form" id="profileForm">
           <label>Họ và tên<input name="name" value="${esc(me.name)}" required /></label>
-          ${me.role === "student" ? `<label>Ngành<select name="major">${MAJORS.map((m) => `<option value="${m.id}" ${m.id === me.major ? "selected" : ""}>${m.name}</option>`).join("")}</select></label>
+          ${me.role === "student" ? `<label>Ngành<select name="major">${MAJORS.map((m) => `<option value="${esc(m.id)}" ${m.id === me.major ? "selected" : ""}>${m.name}</option>`).join("")}</select></label>
           <label>Email liên hệ<input name="contactEmail" type="email" value="${esc(me.contactEmail || "")}" /></label>` : ""}
           <label>Điện thoại<input name="phone" value="${esc(me.phone || "")}" /></label>
           <div class="detail-actions" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Huỷ</button><button class="btn btn-primary" type="submit">Lưu</button></div>
@@ -1130,7 +1132,7 @@
     if (welcome) toast(welcome, "success");
   }
   function bindAuth() {
-    $("#regMajor").innerHTML = MAJORS.map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
+    $("#regMajor").innerHTML = MAJORS.map((m) => `<option value="${esc(m.id)}">${m.name}</option>`).join("");
     $("#modeBadge").textContent = Store.mode === "firebase" ? "Firebase" : "Chế độ demo";
     $("#demoBox").classList.toggle("hidden", Store.mode !== "local");
     $("#apkLinkHero").href = APK_URL;

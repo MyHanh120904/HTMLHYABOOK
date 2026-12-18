@@ -16,6 +16,9 @@ Authentication → **Users → Add user**, tạo 2 tài khoản:
 - `myhanh120904@gmail.com`
 - `xuanmai27092002@gmail.com`
 
+> **Quan trọng:** làm bước này **trước** bước 4. Quyền quản trị được nhận theo email, nên 2 email này phải được tạo sẵn
+> trong Firebase trước khi web có cấu hình – như vậy không ai khác đăng ký chiếm được 2 email đó.
+
 Mật khẩu do chị tự đặt (nên dùng mật khẩu **khác** mật khẩu Gmail thật).
 Lần đầu đăng nhập, hệ thống tự tạo hồ sơ quản trị cho 2 email này.
 

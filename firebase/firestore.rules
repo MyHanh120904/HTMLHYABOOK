@@ -46,6 +46,7 @@ service cloud.firestore {
       allow read: if isStaff() || (signedIn() && resource.data.userId == request.auth.uid);
       // Sinh viên chỉ tạo phiếu khi đã được cấp quyền mượn và không bị khoá
       allow create: if signedIn()
+        && id.matches("^L[A-Z0-9]{4,30}$")
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
         && hasProfile() && me().canBorrow == true && me().locked == false;
@@ -61,7 +62,7 @@ service cloud.firestore {
 
     // ---------- Lịch sử đăng nhập ----------
     match /logins/{id} {
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && id.matches("^G[A-Z0-9]{4,30}$") && request.resource.data.uid == request.auth.uid;
       allow read, delete: if isAdmin();
     }
   }

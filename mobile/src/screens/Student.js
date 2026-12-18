@@ -244,7 +244,7 @@ export function BookSheet({ id, onClose }) {
       </View>
       <View style={{ gap: 10, marginTop: 6 }}>
         {main}
-        <Btn title={b.link ? "Đọc bản điện tử (lib.vhu.edu.vn)" : "Tra cứu tại lib.vhu.edu.vn"} kind="outline" onPress={() => Linking.openURL(b.link || VHU_LIB_URL)} />
+        <Btn title={/^https:\/\//i.test(b.link || "") ? "Đọc bản điện tử (lib.vhu.edu.vn)" : "Tra cứu tại lib.vhu.edu.vn"} kind="outline" onPress={() => Linking.openURL(/^https:\/\//i.test(b.link || "") ? b.link : VHU_LIB_URL)} />
       </View>
     </Sheet>
   );
