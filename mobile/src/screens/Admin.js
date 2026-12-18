@@ -234,6 +234,11 @@ export function AdminBooks() {
       {data.books.length === 0 && isAdmin(me) && Store.mode === "firebase" && (
         <View style={{ padding: 16 }}><Btn title={`Nạp danh mục ${SEED_BOOKS.length} đầu sách ban đầu`} onPress={() => run(() => Store.seedBooks(), "Đã nạp danh mục sách.")} /></View>
       )}
+      {data.books.length > 0 && isAdmin(me) && Store.mode === "firebase" && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 10 }}><Btn title="Cập nhật danh mục sách" kind="outline" small onPress={async () => {
+          if (await ask("Cập nhật danh mục sách?", `Thêm sách mới và làm mới mô tả, nội dung chính của ${SEED_BOOKS.length} đầu sách chuẩn. Số bản, kệ và số đang mượn giữ nguyên.`, "Cập nhật")) run(() => Store.seedBooks(data.books), "Đã cập nhật danh mục sách.");
+        }} /></View>
+      )}
       <FlatList
         data={list} keyExtractor={(b) => b.id}
         contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 120 }}
@@ -270,13 +275,13 @@ export function BookFormSheet({ id, visible, onClose }) {
   const { data, getBook, run } = useApp();
   const old = id ? getBook(id) : null;
   const blank = () => ({ id: "B" + String(Math.max(0, ...data.books.map((b) => parseInt(String(b.id).replace(/\D/g, ""), 10) || 0)) + 1).padStart(3, "0"),
-    title: "", author: "", publisher: "", year: String(new Date().getFullYear()), major: "cnpm", course: "", pages: "", qty: "3", shelf: "", desc: "", link: "", featured: false });
+    title: "", author: "", publisher: "", year: String(new Date().getFullYear()), major: "cnpm", course: "", pages: "", qty: "3", shelf: "", desc: "", toc: "", link: "", featured: false });
   const [f, setF] = useState(blank());
   const [err, setErr] = useState("");
   React.useEffect(() => {
     if (!visible) return;
     setErr("");
-    setF(old ? { ...old, year: String(old.year || ""), pages: String(old.pages || ""), qty: String(old.qty), link: old.link || "", desc: old.desc || "" } : blank());
+    setF(old ? { ...old, year: String(old.year || ""), pages: String(old.pages || ""), qty: String(old.qty), link: old.link || "", desc: old.desc || "", toc: (old.toc || []).join("\n") } : blank());
   }, [visible, id]);
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
   const save = async () => {
@@ -287,7 +292,7 @@ export function BookFormSheet({ id, visible, onClose }) {
     if (old && qty < (old.borrowed || 0)) return setErr(`Số bản không thể nhỏ hơn số đang cho mượn (${old.borrowed}).`);
     const book = { id: f.id.trim(), title: f.title.trim(), author: f.author.trim(), publisher: f.publisher.trim(), course: f.course.trim(),
       year: parseInt(f.year, 10) || 0, pages: parseInt(f.pages, 10) || 0, qty, shelf: f.shelf.trim(), major: f.major, featured: !!f.featured,
-      link: f.link.trim(), desc: f.desc.trim(), borrowed: old ? old.borrowed || 0 : 0, addedAt: old ? old.addedAt || Date.now() : Date.now() };
+      link: f.link.trim(), desc: f.desc.trim(), toc: String(f.toc || "").split("\n").map((t) => t.trim()).filter(Boolean).slice(0, 40), borrowed: old ? old.borrowed || 0 : 0, addedAt: old ? old.addedAt || Date.now() : Date.now() };
     if (await run(() => Store.saveBook(book), old ? "Đã cập nhật sách." : "Đã thêm sách mới.")) onClose();
   };
   return (
@@ -313,6 +318,7 @@ export function BookFormSheet({ id, visible, onClose }) {
       <Field label="Vị trí kệ" value={f.shelf} onChangeText={set("shelf")} />
       <Field label="Link thư viện số VHU" value={f.link} onChangeText={set("link")} autoCapitalize="none" placeholder="https://lib.vhu.edu.vn/..." />
       <Field label="Mô tả" value={f.desc} onChangeText={set("desc")} multiline style={{ minHeight: 80, textAlignVertical: "top" }} />
+      <Field label="Nội dung chính (mỗi dòng một chương / chủ đề)" value={f.toc} onChangeText={set("toc")} multiline style={{ minHeight: 120, textAlignVertical: "top" }} />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <Text style={s.label}>Hiển thị nổi bật</Text>
         <Switch value={!!f.featured} onChange={set("featured")} />

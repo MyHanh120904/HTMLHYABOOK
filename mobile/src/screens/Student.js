@@ -245,6 +245,14 @@ export function BookSheet({ id, onClose }) {
           </View>
         ))}
       </View>
+      {Array.isArray(b.toc) && b.toc.length > 0 && (
+        <View style={s.toc}>
+          <Text style={{ fontWeight: "800", color: C.navy, marginBottom: 6 }}>Nội dung chính</Text>
+          {b.toc.map((t, i) => (
+            <Text key={i} style={{ color: C.text, fontSize: 13.5, lineHeight: 20 }}>{i + 1}. {t}</Text>
+          ))}
+        </View>
+      )}
       <View style={{ gap: 10, marginTop: 6 }}>
         {main}
         <Btn title={/^https:\/\//i.test(b.link || "") ? "Đọc bản điện tử (lib.vhu.edu.vn)" : "Tra cứu tại lib.vhu.edu.vn"} kind="outline" onPress={() => Linking.openURL(/^https:\/\//i.test(b.link || "") ? b.link : VHU_LIB_URL)} />
@@ -355,6 +363,7 @@ const s = StyleSheet.create({
   progressFill: { height: "100%", borderRadius: 6 },
   dTitle: { fontSize: 20, fontWeight: "800", color: C.navy, marginTop: 10, lineHeight: 26 },
   metaGrid: { flexDirection: "row", flexWrap: "wrap", backgroundColor: C.sky2, borderRadius: 14, padding: 12, marginVertical: 14 },
+  toc: { borderWidth: 1, borderColor: C.sky2, borderRadius: 14, padding: 12, marginBottom: 14 },
   label: { fontSize: 13, fontWeight: "700", color: C.navy, marginBottom: 8 },
   day: { width: 64, paddingVertical: 10, borderRadius: 14, alignItems: "center", backgroundColor: C.sky2, borderWidth: 1.5, borderColor: C.line },
   dayOn: { backgroundColor: C.blue, borderColor: C.blue },

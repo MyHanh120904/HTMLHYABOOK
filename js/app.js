@@ -435,6 +435,7 @@
             <div><small>Mã sách · Kệ</small><b>${esc(b.id)} · ${esc(b.shelf || "—")}</b></div>
             <div><small>Còn / Tổng số bản</small><b>${a} / ${esc(b.qty)}</b></div>
           </div>
+          ${Array.isArray(b.toc) && b.toc.length ? `<div class="toc"><h4>Nội dung chính</h4><ol>${b.toc.map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
           <div class="detail-actions">${main}
             <a class="btn btn-outline" target="_blank" rel="noopener" href="${esc(safeLink(b.link) || VHU_LIB_URL)}">${safeLink(b.link) ? "Đọc bản điện tử (lib.vhu.edu.vn)" : "Tra cứu tại lib.vhu.edu.vn"} ↗</a>
           </div>
@@ -718,6 +719,7 @@
     <div class="toolbar">
       <div class="search">${ic("search")}<input id="adminBookSearch" placeholder="Tìm sách theo tên, tác giả, mã..." /></div>
       <select id="adminBookMajor"><option value="">Tất cả ngành</option><option value="all">Bắt buộc chung</option>${MAJORS.map((m) => `<option value="${esc(m.id)}">${m.name}</option>`).join("")}</select>
+      ${isAdmin() && Store.mode === "firebase" && data.books.length ? `<button class="btn btn-outline" data-seed-update title="Bổ sung sách mới và cập nhật mô tả, nội dung chính theo danh mục chuẩn (giữ nguyên số bản, kệ, số đang mượn)">Cập nhật danh mục sách</button>` : ""}
       <button class="btn btn-primary" data-add-book>+ Thêm sách</button>
     </div>
     ${data.books.length === 0 && isAdmin() && Store.mode === "firebase" ? `<div class="notice warn"><div>Kho sách đang trống. <button class="btn btn-primary btn-sm" data-seed>Nạp danh mục ${SEED_BOOKS.length} đầu sách ban đầu</button></div></div>` : ""}
@@ -770,6 +772,7 @@
         </div>
         <label>Link thư viện số VHU<input name="link" type="url" value="${esc(b.link || "")}" placeholder="https://lib.vhu.edu.vn/DigitalDocument/Detail?..." /></label>
         <label>Mô tả<textarea name="desc">${esc(b.desc)}</textarea></label>
+        <label>Nội dung chính (mỗi dòng một chương / chủ đề)<textarea name="toc" rows="6">${esc((b.toc || []).join("\n"))}</textarea></label>
         <div class="form-error" id="bookFormErr"></div>
         <div class="detail-actions" style="justify-content:flex-end">
           <button type="button" class="btn btn-ghost" data-close>Huỷ</button>
@@ -787,7 +790,7 @@
     const book = {
       id: f.id.trim(), title: f.title.trim(), author: f.author.trim(), publisher: f.publisher.trim(), course: f.course.trim(),
       year: parseInt(f.year, 10) || 0, pages: parseInt(f.pages, 10) || 0, qty, shelf: f.shelf.trim(), major: f.major,
-      featured: !!f.featured, link: f.link.trim(), desc: f.desc.trim(), borrowed: old ? old.borrowed || 0 : 0, addedAt: old ? old.addedAt || Date.now() : Date.now()
+      featured: !!f.featured, link: f.link.trim(), desc: f.desc.trim(), toc: String(f.toc || "").split("\n").map((t) => t.trim()).filter(Boolean).slice(0, 40), borrowed: old ? old.borrowed || 0 : 0, addedAt: old ? old.addedAt || Date.now() : Date.now()
     };
     const ok = await act(form.querySelector("[type=submit]"), async () => { await Store.saveBook(book); await refresh(); }, editing ? "Đã cập nhật sách." : "Đã thêm sách mới.");
     if (ok) { closeModal(); router(); }
@@ -957,7 +960,7 @@
   document.addEventListener("click", async (e) => {
     if (!e.target.closest(".notif-wrap")) $("#notifPanel").classList.add("hidden");
     if (e.target.closest(".notif-item")) $("#notifPanel").classList.add("hidden");
-    const t = e.target.closest("[data-close],[data-logout],[data-book],[data-borrow],[data-cancel],[data-approve],[data-reject],[data-return],[data-extend],[data-add-book],[data-edit-book],[data-del-book],[data-lock],[data-user-loans],[data-reset],[data-seed],[data-edit-profile],[data-grant-all],[data-enable-push],[data-pw]");
+    const t = e.target.closest("[data-close],[data-logout],[data-book],[data-borrow],[data-cancel],[data-approve],[data-reject],[data-return],[data-extend],[data-add-book],[data-edit-book],[data-del-book],[data-lock],[data-user-loans],[data-reset],[data-seed],[data-seed-update],[data-edit-profile],[data-grant-all],[data-enable-push],[data-pw]");
     if (!t) return;
     const d = t.dataset;
 
@@ -1049,6 +1052,11 @@
     }
     if ("seed" in d) {
       if (await act(t, async () => { await Store.seedBooks(); await refresh(); }, "Đã nạp danh mục sách.")) router();
+      return;
+    }
+    if ("seedUpdate" in d) {
+      if (!confirm(`Cập nhật danh mục ${SEED_BOOKS.length} đầu sách chuẩn?\nSách mới sẽ được thêm; mô tả và nội dung chính được làm mới. Số bản, vị trí kệ và số đang mượn giữ nguyên.`)) return;
+      if (await act(t, async () => { await Store.seedBooks(data.books); await refresh(); }, "Đã cập nhật danh mục sách.")) router();
       return;
     }
     if ("enablePush" in d) {

@@ -204,8 +204,17 @@ function createFirebaseStore() {
       catch { throw new Error("Mật khẩu hiện tại không đúng."); }
       await setAuth(await authCall("update", { idToken: auth.idToken, password: newPw }));
     },
-    async seedBooks() {
-      for (const b of SEED_BOOKS) await setDoc("books", b.id, { ...b, featured: !!b.featured, link: b.link || "", borrowed: 0, addedAt: now() });
+    /* Nạp / cập nhật danh mục chuẩn. Sách đã có: chỉ làm mới thông tin thư mục (tên, tác giả, mô tả, nội dung chính...),
+       giữ nguyên số bản, kệ, số đang mượn và ngày nhập. Sách chưa có: thêm mới. */
+    async seedBooks(existing = []) {
+      const have = new Map(existing.map((b) => [b.id, b]));
+      for (const b of SEED_BOOKS) {
+        const cur = have.get(b.id);
+        const base = { ...b, featured: !!b.featured, link: b.link || "", toc: b.toc || [] };
+        if (cur) for (const k of ["year", "pages", "publisher", "link"]) if (!base[k] && cur[k]) base[k] = cur[k]; // thủ thư đã bổ sung thì giữ
+        const doc = cur ? { ...cur, ...base, qty: cur.qty, shelf: cur.shelf, borrowed: cur.borrowed || 0, addedAt: cur.addedAt || now() } : { ...base, borrowed: 0, addedAt: now() };
+        await setDoc("books", b.id, doc);
+      }
     },
   };
   return S;
