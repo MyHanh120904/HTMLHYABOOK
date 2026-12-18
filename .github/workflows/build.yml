@@ -1,6 +1,6 @@
-# Tự động: build app Expo (web + APK Android) rồi đăng toàn bộ lên GitHub Pages.
+# Đăng trang web (kèm bản web của app) lên GitHub Pages – khoảng 2-3 phút.
 # Bật 1 lần: Settings → Pages → Source: GitHub Actions.
-name: Build web + APK
+name: Đăng trang web
 
 on:
   push:
@@ -26,11 +26,6 @@ jobs:
         with:
           node-version: 22
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
       - name: Cài thư viện app
         working-directory: mobile
         run: npm install --no-audit --no-fund
@@ -43,28 +38,13 @@ jobs:
           echo "Base URL: $EXPO_BASE_URL"
           npm run export:web
 
-      - name: Build APK Android
-        working-directory: mobile
-        run: |
-          npx expo prebuild -p android --no-install
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
-
       - name: Gom file trang web
         run: |
-          mkdir -p _site/download
+          mkdir -p _site
           cp -r index.html manifest.json sw.js css js assets _site/
           cp -r mobile/dist _site/app
-          cp mobile/android/app/build/outputs/apk/release/app-release.apk _site/download/thu-vien-vhu.apk
           touch _site/.nojekyll
           if [ -s CNAME ]; then cp CNAME _site/CNAME; fi
-
-      - name: Lưu APK để tải riêng
-        uses: actions/upload-artifact@v4
-        with:
-          name: thu-vien-vhu-apk
-          path: _site/download/thu-vien-vhu.apk
 
       - uses: actions/upload-pages-artifact@v3
         with:

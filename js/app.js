@@ -517,6 +517,7 @@
   let apkAvailable = null;
   async function checkApk() {
     if (apkAvailable !== null) return apkAvailable;
+    if (/^https:\/\//.test(APK_URL)) return (apkAvailable = true); // link GitHub Releases (khác tên miền, không kiểm tra được)
     if (!location.protocol.startsWith("http")) return (apkAvailable = false);
     try { const r = await fetch(APK_URL, { method: "HEAD", cache: "no-store" }); apkAvailable = r.ok && !/text\/html/.test(r.headers.get("content-type") || ""); } catch { apkAvailable = false; }
     return apkAvailable;

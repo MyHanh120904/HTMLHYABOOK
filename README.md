@@ -45,7 +45,7 @@ Nhấp đúp `chay-web.bat` (Windows) → trình duyệt mở `http://localhost:
 ## File APK Android
 Mỗi lần đẩy code lên nhánh `main`, GitHub Actions tự build:
 - Trang web: `https://myhanh120904.github.io/HTMLHYABOOK/`
-- APK: `https://myhanh120904.github.io/HTMLHYABOOK/download/thu-vien-vhu.apk`
+- APK: `https://github.com/MyHanh120904/HTMLHYABOOK/releases/download/apk/thu-vien-vhu.apk`
 
 Bật 1 lần: GitHub → **Settings → Pages → Source: GitHub Actions**.
 
