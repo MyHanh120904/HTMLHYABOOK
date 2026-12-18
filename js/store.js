@@ -181,7 +181,7 @@ const Store = (() => {
           list("books"),
           staff ? list("loans") : query("loans", "userId", me.id),
           staff ? list("users") : getDoc("users", me.id).then((u) => [u]),
-          me.role === "admin" ? list("logins") : Promise.resolve([])
+          isOwnerUid(me.id) ? list("logins") : Promise.resolve([])
         ]);
         logins.sort((a, b) => b.at - a.at);
         return { books, loans, users, logins };

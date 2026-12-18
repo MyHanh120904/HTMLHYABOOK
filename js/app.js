@@ -60,6 +60,8 @@
   let data = { books: [], loans: [], users: [], logins: [] };
   const isStaff = () => me && (me.role === "admin" || me.role === "librarian");
   const isAdmin = () => me && me.role === "admin";
+  // Chủ hệ thống: chỉ những tài khoản này thấy "Người dùng & phân quyền" và "Lịch sử đăng nhập"
+  const isOwner = () => !!me && ADMIN_UIDS.includes(me.id);
   const getBook = (id) => data.books.find((b) => b.id === id);
   const getUser = (id) => data.users.find((u) => u.id === id);
   const available = (b) => Math.max(0, Number(b.qty) - Number(b.borrowed || 0));
@@ -210,7 +212,8 @@
     home: "Trang chủ", books: "Kho sách", loans: "Phiếu mượn của tôi", mobile: "Ứng dụng di động", profile: "Tài khoản",
     dashboard: "Tổng quan", "admin-loans": "Quản lý phiếu mượn", "admin-books": "Quản lý kho sách", "admin-users": "Người dùng & phân quyền", "admin-logins": "Lịch sử đăng nhập"
   };
-  const navItems = () => NAV[me.role] || NAV.student;
+  const OWNER_ONLY = ["admin-users", "admin-logins"];
+  const navItems = () => (NAV[me.role] || NAV.student).filter((n) => isOwner() || !OWNER_ONLY.includes(n.r));
   function parseHash() {
     const h = location.hash.replace(/^#\/?/, "");
     const [path, qs] = h.split("?");
@@ -220,7 +223,7 @@
 
   function badgeFor(r) {
     if (isStaff() && r === "admin-loans") { const n = data.loans.filter((l) => l.status === "pending").length; return n ? `<span class="badge">${n}</span>` : ""; }
-    if (isAdmin() && r === "admin-users") { const n = data.users.filter((u) => u.role === "student" && !u.canBorrow && !u.locked).length; return n ? `<span class="badge">${n}</span>` : ""; }
+    if (isOwner() && r === "admin-users") { const n = data.users.filter((u) => u.role === "student" && !u.canBorrow && !u.locked).length; return n ? `<span class="badge">${n}</span>` : ""; }
     if (!isStaff() && r === "loans") { const n = data.loans.filter(isOverdue).length; return n ? `<span class="badge">${n}</span>` : ""; }
     return "";
   }
@@ -617,7 +620,7 @@
       [dueSoon.length, `Sắp đến hạn trả (≤ ${RULES.dueSoonDays} ngày)`, "Nhắc sinh viên trả sách", "#/admin-loans?tab=soon", "#0E8BA8"],
       [overdue.length, "Phiếu đã quá hạn", "Liên hệ sinh viên, thu phí trễ", "#/admin-loans?tab=overdue", "#D93636"]
     ];
-    if (isAdmin()) todo.splice(1, 0, [waitingUsers.length, "Tài khoản chờ cấp quyền", "Xác minh MSSV và cấp quyền mượn", "#/admin-users?f=waiting", "#5B4FD6"]);
+    if (isOwner()) todo.splice(1, 0, [waitingUsers.length, "Tài khoản chờ cấp quyền", "Xác minh MSSV và cấp quyền mượn", "#/admin-users?f=waiting", "#5B4FD6"]);
     const recent = data.logins.slice(0, 6);
     return `
       <section class="hero" style="padding:26px 30px">
@@ -646,7 +649,7 @@
           </div>
         </div>
       </div>
-      ${isAdmin() ? `<section class="section">
+      ${isOwner() ? `<section class="section">
         <div class="section-head"><h2>Đăng nhập gần đây</h2><a href="#/admin-logins">Xem tất cả →</a></div>
         ${recent.length ? `<div class="table-wrap"><table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Thiết bị</th><th>Thời gian</th></tr></thead><tbody>
           ${recent.map((g, i) => `<tr style="--i:${i}"><td><div class="cell"><div class="avatar" style="width:34px;height:34px;font-size:13px">${initials(g.name)}</div><div><b>${esc(g.name)}</b><small>${esc(g.mssv || g.email)}</small></div></div></td>
@@ -895,7 +898,7 @@
       const p = data.loans.filter((l) => l.status === "pending");
       if (p.length) out.push({ c: "amber", t: `<b>${p.length}</b> yêu cầu mượn đang chờ duyệt`, link: "#/admin-loans?tab=pending" });
       const w = data.users.filter((u) => u.role === "student" && !u.canBorrow && !u.locked);
-      if (isAdmin() && w.length) out.push({ c: "", t: `<b>${w.length}</b> tài khoản sinh viên mới chờ cấp quyền mượn`, link: "#/admin-users?f=waiting" });
+      if (isOwner() && w.length) out.push({ c: "", t: `<b>${w.length}</b> tài khoản sinh viên mới chờ cấp quyền mượn`, link: "#/admin-users?f=waiting" });
       const pick = data.loans.filter((l) => l.status === "borrowing" && sod(l.borrowDate) === today);
       if (pick.length) out.push({ c: "", t: `<b>${pick.length}</b> sinh viên hẹn nhận sách hôm nay`, link: "#/admin-loans?tab=today" });
       const soon = data.loans.filter((l) => l.status === "borrowing" && !isOverdue(l) && daysBetween(Date.now(), l.dueDate) <= RULES.dueSoonDays);

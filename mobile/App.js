@@ -11,7 +11,7 @@ import { AppCtx } from "./src/ctx";
 import { Store } from "./src/store";
 import { C } from "./src/theme";
 import { Confirm, confirmState, LOGO, Sheet, useToast, FadeIn, Tap } from "./src/ui";
-import { isStaff, notifications } from "./src/logic";
+import { isOwner, isStaff, notifications } from "./src/logic";
 import Auth from "./src/screens/Auth";
 import { BookSheet, BorrowSheet, Books, Home, MyLoans } from "./src/screens/Student";
 import { AdminBooks, AdminLoans, AdminUsers, BookFormSheet, Dashboard } from "./src/screens/Admin";
@@ -146,7 +146,7 @@ function Root() {
     );
   }
 
-  const tabs = TABS[me.role] || TABS.student;
+  const tabs = (TABS[me.role] || TABS.student).filter((t) => t[0] !== "users" || isOwner(me));
   const current = tabs.some((t) => t[0] === tab) ? tab : tabs[0][0];
   const screen = {
     home: <Home />, books: isStaff(me) ? <AdminBooks /> : <Books />, loans: isStaff(me) ? <AdminLoans /> : <MyLoans />,
