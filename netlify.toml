@@ -1,0 +1,17 @@
+# Cấu hình Netlify: tự build trang web + bản web của app (mobile/) mỗi khi đẩy code lên GitHub.
+[build]
+  command = """
+    cd mobile && npm install --no-audit --no-fund && EXPO_BASE_URL=/app npm run export:web && cd .. \
+    && rm -rf _site && mkdir -p _site \
+    && cp -r index.html manifest.json sw.js css js assets _site/ \
+    && cp -r mobile/dist _site/app
+  """
+  publish = "_site"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
