@@ -12,8 +12,8 @@ const FIREBASE_CONFIG = {
   projectId: "thu-vien-vhu"
 };
 
-/* Link tải file APK (GitHub tự build và đặt vào mục Releases) */
-const APK_URL = "https://github.com/MyHanh120904/HTMLHYABOOK/releases/download/apk/thu-vien-vhu.apk";
+/* Link tải file APK cho Android. Để trống "" thì ẩn nút tải APK. */
+const APK_URL = "";
 
 /* =========================================================
    DỮ LIỆU – Thư viện Khoa CNTT, Trường Đại học Văn Hiến
@@ -22,7 +22,9 @@ const APK_URL = "https://github.com/MyHanh120904/HTMLHYABOOK/releases/download/a
 const VHU_LIB_URL = "https://lib.vhu.edu.vn/";
 
 /* Email quản trị: đăng nhập bằng email. Sinh viên đăng nhập bằng MSSV. */
-const ADMIN_EMAILS = ["myhanh120904@gmail.com", "xuanmai27092002@gmail.com"];
+/* Quản trị viên chính – nhận diện bằng UID tài khoản Firebase (trùng với firebase/firestore.rules) */
+const OWNERS = { "gWmiNzRvLCUAPBlQREI4CcKFMfu1": "Xuân Mai", "dmP6H5lM0KZjnsDWtYVvz70JHr63": "Quản trị viên" };
+const ADMIN_UIDS = Object.keys(OWNERS);
 
 /* MSSV dạng 2xxA01xxxx, ví dụ 221A010001 */
 const MSSV_REGEX = /^2\d{2}[A-Z]\d{6}$/;
@@ -162,4 +164,4 @@ const LANGS = [{ id: "vi", name: "Tiếng Việt" }, { id: "en", name: "Tiếng 
 const langOf = (b) => b.lang || (/[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(b.title || "") ? "vi" : "en");
 
 
-export { FIREBASE_CONFIG, APK_URL, VHU_LIB_URL, ADMIN_EMAILS, MSSV_REGEX, STUDENT_EMAIL_DOMAIN, mssvToEmail, MAJORS, COMMON, ROLES, RULES, SEED_BOOKS, LANGS, langOf };
+export { FIREBASE_CONFIG, APK_URL, VHU_LIB_URL, OWNERS, ADMIN_UIDS, MSSV_REGEX, STUDENT_EMAIL_DOMAIN, mssvToEmail, MAJORS, COMMON, ROLES, RULES, SEED_BOOKS, LANGS, langOf };

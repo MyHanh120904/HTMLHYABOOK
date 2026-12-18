@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Animated, FlatList, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useApp } from "../ctx";
 import { BookCover, Btn, Card, Chips, Empty, ErrorText, FadeIn, Field, Header, Notice, Section, Sheet, Stat, Switch, Tag, Tap } from "../ui";
-import { ADMIN_EMAILS, MAJORS, ROLES, RULES, SEED_BOOKS, COMMON } from "../shared";
+import { ADMIN_UIDS, MAJORS, ROLES, RULES, SEED_BOOKS, COMMON } from "../shared";
 import { C, DAY, ago, daysBetween, fmtDate, fmtTime, initials, majorOf, money, norm, sod } from "../theme";
 import { Store } from "../store";
 import { LOAN_TABS, available, fineOf, isAdmin, isOverdue, majorStats } from "../logic";
@@ -392,7 +392,7 @@ function LoginRowFull({ g, index }) {
   );
 }
 
-const isProtected = (u, me) => ADMIN_EMAILS.includes(String(u.email).toLowerCase()) || u.id === me.id;
+const isProtected = (u, me) => ADMIN_UIDS.includes(u.id) || u.id === me.id;
 
 function UserCard({ u, index, onOpen }) {
   const { me, data, run } = useApp();

@@ -7,8 +7,7 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     // 2 quản trị viên chính – nhận diện bằng UID (mã tài khoản Firebase, không giả được)
-    //   dmP6H5lM0KZjnsDWtYVvz70JHr63 = myhanh120904@gmail.com
-    //   gWmiNzRvLCUAPBlQREI4CcKFMfu1 = xuanmai27092002@gmail.com
+    // (trùng với OWNERS trong js/data.js)
     function isOwner() {
       return signedIn() && request.auth.uid in ['dmP6H5lM0KZjnsDWtYVvz70JHr63', 'gWmiNzRvLCUAPBlQREI4CcKFMfu1'];
     }

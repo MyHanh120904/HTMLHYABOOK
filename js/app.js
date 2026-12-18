@@ -517,6 +517,7 @@
   let apkAvailable = null;
   async function checkApk() {
     if (apkAvailable !== null) return apkAvailable;
+    if (!APK_URL) return (apkAvailable = false);
     if (/^https:\/\//.test(APK_URL)) return (apkAvailable = true); // link GitHub Releases (khác tên miền, không kiểm tra được)
     if (!location.protocol.startsWith("http")) return (apkAvailable = false);
     try { const r = await fetch(APK_URL, { method: "HEAD", cache: "no-store" }); apkAvailable = r.ok && !/text\/html/.test(r.headers.get("content-type") || ""); } catch { apkAvailable = false; }
@@ -533,9 +534,8 @@
         <h2 style="color:var(--navy);font-size:26px;margin-bottom:8px">Ứng dụng VHU Library</h2>
         <p class="muted" style="max-width:560px">Ứng dụng di động viết bằng <b>React Native (Expo)</b>, dùng chung tài khoản và dữ liệu với trang web. Khung bên cạnh đang chạy trực tiếp bản app – bạn có thể đăng nhập và bấm thử.</p>
         <ul class="steps">
-          <li><div><b>Android:</b> bấm “Tải file APK”, mở file vừa tải và chọn Cài đặt (cho phép “cài ứng dụng không rõ nguồn” nếu máy hỏi).</div></li>
-          <li><div><b>iPhone / Android (Expo Go):</b> cài <b>Expo Go</b> từ App Store / CH Play, rồi mở Camera (iPhone) hoặc Expo Go (Android) quét mã QR bên dưới.</div></li>
-          <li><div><b>iPhone (không cần cài):</b> mở trang web này bằng Safari → nút Chia sẻ → <b>Thêm vào Màn hình chính</b>. App sẽ mở toàn màn hình với icon VHU.</div></li>
+                    <li><div><b>iPhone / Android (Expo Go):</b> cài <b>Expo Go</b> từ App Store / CH Play, rồi mở Camera (iPhone) hoặc Expo Go (Android) quét mã QR bên dưới.</div></li>
+          <li><div><b>Không cần cài:</b> mở trang web này (iPhone dùng Safari, Android dùng Chrome) → <b>Thêm vào Màn hình chính</b>. App sẽ mở toàn màn hình với icon VHU.</div></li>
           <li><div>Đăng nhập bằng <b>MSSV</b> (sinh viên) hoặc <b>email</b> (quản trị viên) giống như trên web.</div></li>
         </ul>
         <div class="qr-box"><img src="assets/img/expo-go-qr.png" alt="Mã QR mở app bằng Expo Go" /><div><b>Quét để mở app bằng Expo Go</b><span>Mở lại Expo Go là có bản mới nhất, không cần quét lại.</span></div></div>
@@ -811,7 +811,7 @@
     f === "student" ? u.role === "student" :
     f === "staff" ? u.role !== "student" :
     f === "locked" ? u.locked : true;
-  const isProtected = (u) => ADMIN_EMAILS.includes(String(u.email).toLowerCase()) || u.id === me.id;
+  const isProtected = (u) => ADMIN_UIDS.includes(u.id) || u.id === me.id;
   function drawUsers(params) {
     let f = (params && params.get("f")) || "all";
     const draw = () => {

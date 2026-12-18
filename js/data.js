@@ -5,7 +5,9 @@
 const VHU_LIB_URL = "https://lib.vhu.edu.vn/";
 
 /* Email quản trị: đăng nhập bằng email. Sinh viên đăng nhập bằng MSSV. */
-const ADMIN_EMAILS = ["myhanh120904@gmail.com", "xuanmai27092002@gmail.com"];
+/* Quản trị viên chính – nhận diện bằng UID tài khoản Firebase (trùng với firebase/firestore.rules) */
+const OWNERS = { "gWmiNzRvLCUAPBlQREI4CcKFMfu1": "Xuân Mai", "dmP6H5lM0KZjnsDWtYVvz70JHr63": "Quản trị viên" };
+const ADMIN_UIDS = Object.keys(OWNERS);
 
 /* MSSV dạng 2xxA01xxxx, ví dụ 221A010001 */
 const MSSV_REGEX = /^2\d{2}[A-Z]\d{6}$/;

@@ -16,7 +16,7 @@ const Store = (() => {
     if (!MSSV_REGEX.test(mssv)) throw new Error("MSSV không đúng định dạng (VD: 221A010001). Quản trị viên đăng nhập bằng email.");
     return mssvToEmail(mssv);
   }
-  const isAdminEmail = (email) => ADMIN_EMAILS.includes(String(email).toLowerCase());
+  const isOwnerUid = (uid) => ADMIN_UIDS.includes(uid);
   const platform = () => (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "Web (điện thoại)" : "Web (máy tính)");
 
   /* Khi chưa cấu hình Firebase: không cho đăng nhập (không có dữ liệu giả) */
@@ -143,8 +143,8 @@ const Store = (() => {
       if (!p) {
         const email = auth.email;
         const mssv = email.endsWith("@" + STUDENT_EMAIL_DOMAIN) ? email.split("@")[0].toUpperCase() : "";
-        p = isAdminEmail(email)
-          ? { email, role: "admin", name: email.startsWith("xuanmai") ? "Xuân Mai" : email.startsWith("myhanh") ? "Mỹ Hạnh" : email.split("@")[0], mssv: "", major: "", phone: "", contactEmail: email, canBorrow: true, locked: false, createdAt: now(), lastLogin: 0, loginCount: 0 }
+        p = isOwnerUid(auth.uid)
+          ? { email, role: "admin", name: OWNERS[auth.uid] || "Quản trị viên", mssv: "", major: "", phone: "", contactEmail: email, canBorrow: true, locked: false, createdAt: now(), lastLogin: 0, loginCount: 0 }
           : { email, role: "student", name: mssv || email, mssv, major: "", phone: "", contactEmail: "", canBorrow: false, locked: false, createdAt: now(), lastLogin: 0, loginCount: 0 };
         await setDoc("users", auth.uid, p);
         p.id = auth.uid;
@@ -210,6 +210,6 @@ const Store = (() => {
 
   const useFirebase = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
   const S = useFirebase ? FirebaseStore : OfflineStore;
-  S.isAdminEmail = isAdminEmail;
+  S.isOwnerUid = isOwnerUid;
   return S;
 })();

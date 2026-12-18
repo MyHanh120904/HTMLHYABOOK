@@ -11,5 +11,5 @@ const FIREBASE_CONFIG = {
   projectId: "thu-vien-vhu"
 };
 
-/* Link tải file APK (GitHub tự build và đặt vào mục Releases) */
-const APK_URL = "https://github.com/MyHanh120904/HTMLHYABOOK/releases/download/apk/thu-vien-vhu.apk";
+/* Link tải file APK cho Android. Để trống "" thì ẩn nút tải APK. */
+const APK_URL = "";

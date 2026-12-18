@@ -12,12 +12,10 @@ Chưa cấu hình Firebase thì **không đăng nhập được**. Làm các bư
 Firestore Database → tab **Rules** → xoá hết → dán toàn bộ nội dung file [`firebase/firestore.rules`](firebase/firestore.rules) → **Publish**.
 
 ## 3. Tạo tài khoản quản trị
-Authentication → **Users → Add user**, tạo 2 tài khoản:
-- `myhanh120904@gmail.com`
-- `xuanmai27092002@gmail.com`
+Authentication → **Users → Add user**, tạo tài khoản quản trị (email + mật khẩu).
 
-> **Quan trọng:** làm bước này **trước** bước 4. Quyền quản trị được nhận theo email, nên 2 email này phải được tạo sẵn
-> trong Firebase trước khi web có cấu hình – như vậy không ai khác đăng ký chiếm được 2 email đó.
+Sau đó copy cột **User UID** của các tài khoản này, điền vào `OWNERS` trong `js/data.js` và vào hàm `isOwner()` trong `firebase/firestore.rules` (rồi Publish lại quy tắc).
+Quyền quản trị chính nhận theo **UID** nên không ai giả mạo được bằng cách đăng ký trùng email.
 
 Mật khẩu do chị tự đặt (nên dùng mật khẩu **khác** mật khẩu Gmail thật).
 Lần đầu đăng nhập, hệ thống tự tạo hồ sơ quản trị cho 2 email này.

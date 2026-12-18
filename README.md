@@ -11,7 +11,7 @@ Môn bắt buộc chung: *Tiếng Anh chuyên ngành Công nghệ Thông tin* (T
 - Thông báo: phiếu chờ duyệt, sinh viên chờ cấp quyền, hẹn nhận hôm nay, sắp đến hạn, quá hạn (kèm tiền phạt 2.000đ/ngày).
 
 ## Tài khoản
-- **Quản trị:** `myhanh120904@gmail.com`, `xuanmai27092002@gmail.com` (tạo trong Firebase Authentication, mật khẩu do chủ dự án giữ).
+- **Quản trị:** tài khoản tạo trong Firebase Authentication; quản trị viên chính khai báo bằng UID trong `js/data.js` (OWNERS) và `firebase/firestore.rules`.
 - **Sinh viên:** tự đăng ký bằng MSSV, quản trị viên cấp quyền mượn.
 
 > Hệ thống chạy thật trên Firebase – chưa cấu hình Firebase thì không đăng nhập được (xem [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md)).
@@ -44,8 +44,8 @@ Nhấp đúp `chay-web.bat` (Windows) → trình duyệt mở `http://localhost:
 
 ## File APK Android
 Mỗi lần đẩy code lên nhánh `main`, GitHub Actions tự build:
-- Trang web: `https://myhanh120904.github.io/HTMLHYABOOK/`
-- APK: `https://github.com/MyHanh120904/HTMLHYABOOK/releases/download/apk/thu-vien-vhu.apk`
+- Trang web: https://vhulibrary.netlify.app/ (Netlify tự build từ repo theo `netlify.toml`)
+- APK: mục **Releases** của repo (workflow `apk.yml`)
 
 Bật 1 lần: GitHub → **Settings → Pages → Source: GitHub Actions**.
 
@@ -53,9 +53,9 @@ Bật 1 lần: GitHub → **Settings → Pages → Source: GitHub Actions**.
 Xem [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
 
 ## Tên miền riêng (VD `maittx.vhu.edu.vn`)
-1. Phòng CNTT của trường tạo bản ghi DNS: `CNAME  maittx  →  myhanh120904.github.io`
-2. Tạo file `CNAME` ở thư mục gốc repo, nội dung một dòng: `maittx.vhu.edu.vn`
-3. GitHub → Settings → Pages → Custom domain: `maittx.vhu.edu.vn` → Save → tick **Enforce HTTPS**.
+1. Netlify → **Domain management** → **Add a domain** → `maittx.vhu.edu.vn`.
+2. Phòng CNTT của trường tạo bản ghi DNS: `CNAME  maittx  →  vhulibrary.netlify.app`
+3. Netlify tự cấp HTTPS.
 
 ## Mở app bằng Expo Go (link cố định)
 Quét mã QR ở trang **Ứng dụng** trên web, hoặc mở link: `exp://u.expo.dev/aab3cc6d-dd4b-4f41-be00-923ed587e4ce?channel-name=preview&runtime-version=exposdk:58.0.0`

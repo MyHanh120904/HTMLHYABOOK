@@ -4,13 +4,13 @@
    ========================================================= */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
-import { FIREBASE_CONFIG, ADMIN_EMAILS, MSSV_REGEX, STUDENT_EMAIL_DOMAIN, mssvToEmail, SEED_BOOKS } from "./shared";
+import { FIREBASE_CONFIG, ADMIN_UIDS, OWNERS, MSSV_REGEX, STUDENT_EMAIL_DOMAIN, mssvToEmail, SEED_BOOKS } from "./shared";
 
 const now = () => Date.now();
 const genId = (p) => p + now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const platformName = () => (Platform.OS === "ios" ? "Ứng dụng iPhone" : Platform.OS === "android" ? "Ứng dụng Android" : "Ứng dụng (web)");
-export const isAdminEmail = (email) => ADMIN_EMAILS.includes(String(email).toLowerCase());
+export const isOwnerUid = (uid) => ADMIN_UIDS.includes(uid);
 
 function toLoginEmail(identifier) {
   const id = identifier.trim();
@@ -145,8 +145,8 @@ function createFirebaseStore() {
     if (!p) {
       const email = auth.email;
       const mssv = email.endsWith("@" + STUDENT_EMAIL_DOMAIN) ? email.split("@")[0].toUpperCase() : "";
-      p = isAdminEmail(email)
-        ? { email, role: "admin", name: email.startsWith("xuanmai") ? "Xuân Mai" : email.startsWith("myhanh") ? "Mỹ Hạnh" : email.split("@")[0], mssv: "", major: "", phone: "", contactEmail: email, canBorrow: true, locked: false, createdAt: now(), lastLogin: 0, loginCount: 0 }
+      p = isOwnerUid(auth.uid)
+        ? { email, role: "admin", name: OWNERS[auth.uid] || "Quản trị viên", mssv: "", major: "", phone: "", contactEmail: email, canBorrow: true, locked: false, createdAt: now(), lastLogin: 0, loginCount: 0 }
         : { email, role: "student", name: mssv || email, mssv, major: "", phone: "", contactEmail: "", canBorrow: false, locked: false, createdAt: now(), lastLogin: 0, loginCount: 0 };
       await setDoc("users", auth.uid, p);
       p.id = auth.uid;

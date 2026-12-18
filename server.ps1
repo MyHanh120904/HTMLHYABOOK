@@ -1,5 +1,4 @@
-# Máy chủ web tĩnh nhỏ cho VHU Library (không cần cài thêm gì)
-# Chạy: bấm đúp file chay-web.bat  (hoặc: powershell -ExecutionPolicy Bypass -File server.ps1)
+
 param([int]$Port = 8080)
 
 $root = $PSScriptRoot
