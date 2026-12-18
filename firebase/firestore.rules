@@ -29,12 +29,11 @@ service cloud.firestore {
         );
       // Quản trị viên sửa được mọi thứ (phân quyền, cấp quyền mượn, khoá).
       // Người dùng chỉ sửa được thông tin cá nhân của chính mình.
-      // Chỉ chủ hệ thống (OWNERS) được phân quyền, cấp quyền mượn, khoá hay xoá tài khoản.
-      allow update: if isOwner()
+      allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['name', 'phone', 'contactEmail', 'major', 'lastLogin', 'loginCount']));
-      allow delete: if isOwner();
+      allow delete: if isAdmin();
     }
 
     // ---------- Sách ----------
@@ -65,7 +64,7 @@ service cloud.firestore {
     // ---------- Lịch sử đăng nhập ----------
     match /logins/{id} {
       allow create: if signedIn() && id.matches("^G[A-Z0-9]{4,30}$") && request.resource.data.uid == request.auth.uid;
-      allow read, delete: if isOwner();
+      allow read, delete: if isAdmin();
     }
   }
 }

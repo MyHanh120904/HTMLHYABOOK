@@ -5,7 +5,7 @@ import { BookCover, Btn, Card, Chips, Empty, ErrorText, FadeIn, Field, Header, N
 import { ADMIN_UIDS, MAJORS, ROLES, RULES, SEED_BOOKS, COMMON } from "../shared";
 import { C, DAY, ago, daysBetween, fmtDate, fmtTime, initials, majorOf, money, norm, sod } from "../theme";
 import { Store } from "../store";
-import { LOAN_TABS, available, fineOf, isAdmin, isOwner, isOverdue, majorStats } from "../logic";
+import { LOAN_TABS, available, fineOf, isAdmin, isOverdue, majorStats } from "../logic";
 import { BellBtn, LoanCard } from "./Student";
 
 const ND = Platform.OS !== "web";
@@ -25,7 +25,7 @@ export function Dashboard() {
   const max = Math.max(1, commonN, ...stats.map((x) => x.n));
   const todo = [
     [pending.length, "Yêu cầu mượn chờ duyệt", "#F5A524", () => go("loans", "pending")],
-    ...(isOwner(me) ? [[waiting.length, "Tài khoản chờ cấp quyền", "#5B4FD6", () => go("users", "waiting")]] : []),
+    ...(isAdmin(me) ? [[waiting.length, "Tài khoản chờ cấp quyền", "#5B4FD6", () => go("users", "waiting")]] : []),
     [today.length, "Sinh viên nhận sách hôm nay", C.blue, () => go("loans", "today")],
     [soon.length, `Sắp đến hạn trả (≤ ${RULES.dueSoonDays} ngày)`, "#0E8BA8", () => go("loans", "soon")],
     [overdue.length, "Phiếu đã quá hạn", C.red, () => go("loans", "overdue")]
@@ -59,7 +59,7 @@ export function Dashboard() {
           {[...stats, { m: COMMON, n: commonN }].map((x, i) => <Bar key={x.m.id} label={x.m.name} n={x.n} max={max} color={x.m.color} index={i} />)}
         </Card>
       </Section>
-      {isOwner(me) && data.logins.length > 0 && (
+      {isAdmin(me) && data.logins.length > 0 && (
         <Section title="Đăng nhập gần đây" right={<Text style={s.link} onPress={() => go("users", "logins")}>Xem tất cả</Text>}>
           <View style={{ paddingHorizontal: 16, gap: 8 }}>{data.logins.slice(0, 5).map((g, i) => <LoginRow key={g.id} g={g} index={i} />)}</View>
         </Section>
