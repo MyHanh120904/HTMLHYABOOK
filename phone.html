@@ -79,7 +79,7 @@
     const q = new URLSearchParams(location.search);
     const app = document.getElementById("app");
     // Chỉ cho mở trang cùng địa chỉ với trang này (chặn link lạ / javascript:)
-    const safeSrc = (v) => { try { const u = new URL(v, location.href); return (u.protocol === "http:" || u.protocol === "https:") && u.origin === location.origin ? u.href : null; } catch { return null; } };
+    const safeSrc = (v) => { if (!v) return null; try { const u = new URL(v, location.href); return (u.protocol === "http:" || u.protocol === "https:") && u.origin === location.origin && u.pathname !== location.pathname ? u.href : null; } catch { return null; } };
     app.src = safeSrc(q.get("src") || "") || "app/";
     const wrap = document.getElementById("wrap");
     let showQr = q.get("qr") !== "0";
