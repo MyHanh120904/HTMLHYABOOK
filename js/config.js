@@ -1,15 +1,14 @@
 /* =========================================================
    CẤU HÌNH FIREBASE (dữ liệu dùng chung giữa web và app)
    ---------------------------------------------------------
-   Để trống  -> chạy CHẾ ĐỘ DEMO (dữ liệu lưu trong trình duyệt).
-   Điền vào  -> dùng Firebase: sinh viên mượn trên app thì
-                trang admin trên web thấy ngay.
-   Cách lấy 2 giá trị này: xem file HUONG-DAN-FIREBASE.md
-   (nhớ điền giống hệt vào flutter_app/lib/config.dart)
+   Web và app (mobile/) dùng chung file này – app tự đồng bộ
+   khi chạy npm start. Hướng dẫn: HUONG-DAN-FIREBASE.md
+   apiKey của Firebase Web không phải mật khẩu; dữ liệu được
+   bảo vệ bằng quy tắc trong firebase/firestore.rules.
    ========================================================= */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  projectId: ""
+  apiKey: "AIzaSyAclHoYoKb69vAs9v5wA2ZReeCOP3_VelU",
+  projectId: "thu-vien-vhu"
 };
 
 /* Đường dẫn tải file APK (GitHub tự build và đặt vào đây) */
