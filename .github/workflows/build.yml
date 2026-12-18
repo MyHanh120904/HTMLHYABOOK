@@ -1,0 +1,78 @@
+# Tự động: build app Expo (web + APK Android) rồi đăng toàn bộ lên GitHub Pages.
+# Bật 1 lần: Settings → Pages → Source: GitHub Actions.
+name: Build web + APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Cài thư viện app
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Build bản web của app (hiện trong khung điện thoại trên web)
+        working-directory: mobile
+        env:
+          EXPO_BASE_URL: /${{ github.event.repository.name }}/app
+        run: npm run export:web
+
+      - name: Build APK Android
+        working-directory: mobile
+        run: |
+          npx expo prebuild -p android --no-install
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Gom file trang web
+        run: |
+          mkdir -p _site/download
+          cp -r index.html manifest.json sw.js css js assets _site/
+          cp -r mobile/dist _site/app
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk _site/download/thu-vien-vhu.apk
+          touch _site/.nojekyll
+
+      - name: Lưu APK để tải riêng
+        uses: actions/upload-artifact@v4
+        with:
+          name: thu-vien-vhu-apk
+          path: _site/download/thu-vien-vhu.apk
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "VHU Library",
+    "slug": "vhu-library",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "primaryColor": "#0A3A82",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.edu.vhu.library"
+    },
+    "android": {
+      "package": "vn.edu.vhu.library",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "VHU Library",
+      "themeColor": "#0A3A82",
+      "backgroundColor": "#0A3A82"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A3A82",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain"
+        }
+      ]
+    ],
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/aab3cc6d-dd4b-4f41-be00-923ed587e4ce"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "aab3cc6d-dd4b-4f41-be00-923ed587e4ce"
+      }
+    }
+  }
+}

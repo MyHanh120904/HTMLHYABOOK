@@ -1,291 +1,174 @@
-adiv<!DOCTYPE html>
-<html lang="vn">
+<!DOCTYPE html>
+<html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- reset css -->
-    <link rel="stylesheet" href="./assets/css/reset.css">
-    <!-- style css -->
-    <link rel="stylesheet" href="./assets/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inknut+Antiqua:wght@800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        .lop1 img{
-            position: absolute;
-            margin-left: 8vw;
-            margin-top: 2vw;
-            width: 10vw;
-            height: auto;
-        }
-
-        .lop1 h1 {
-            position: absolute;
-            margin-left: 9vw;
-            margin-top: 16.5vw;
-            width: 10vw;
-            height: auto;
-            font-family: Inter;
-            font-weight: 800;
-            color: #688345;
-            font-size: large;
-        }
-        .lop2 img{
-            position: absolute;
-            margin-left: 25vw;
-            margin-top: 2vw;
-            width: 10vw;
-            height: auto;
-        }
-        .lop2 h1 {
-            position: absolute;
-            margin-left: 26vw;
-            margin-top: 16.5vw;
-            width: 10vw;
-            height: auto;
-            font-family: Inter;
-            font-weight: 800;
-            color: #688345;
-            font-size: large;
-        }
-
-        .lop3 img{
-            position: absolute;
-            margin-left: 42vw;
-            margin-top: 2vw;
-            width: 10vw;
-            height: auto;
-        }
-        .lop3 h1 {
-            position: absolute;
-            margin-left: 43vw;
-            margin-top: 16.5vw;
-            width: 10vw;
-            height: auto;
-            font-family: Inter;
-            font-weight: 800;
-            color: #688345;
-            font-size: large;
-        }
-
-        .lop4 img{
-            position: absolute;
-            margin-left: 59vw;
-            margin-top: 2vw;
-            width: 10vw;
-            height: auto;
-        }
-
-        .lop4 h1 {
-            position: absolute;
-            margin-left: 60vw;
-            margin-top: 16.5vw;
-            width: 10vw;
-            height: auto;
-            font-family: Inter;
-            font-weight: 800;
-            color: #688345;
-            font-size: large;
-        }
-
-        .lop5 img{
-            position: absolute;
-            margin-left: 76vw;
-            margin-top: 2vw;
-            width: 10vw;
-            height: auto;
-        }
-        .lop5 h1 {
-            position: absolute;
-            margin-left: 77vw;
-            margin-top: 16.5vw;
-            width: 10vw;
-            height: auto;
-            font-family: Inter;
-            font-weight: 800;
-            color: #688345;
-            font-size: large;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>VHU Library – Thư viện Khoa CNTT</title>
+  <meta name="description" content="Hệ thống mượn sách thư viện cho sinh viên Khoa Công nghệ thông tin – Trường Đại học Văn Hiến" />
+  <meta name="theme-color" content="#0A3A82" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/img/logo-vhu-tron.png" />
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-    <div class="v01"></div>
-    <div class="v02">
-        <div class="logohya">
-            <a href="index.html">
-                <img src="./assets/css/image/logohya.png" alt="Logo">
-            </a>
-        </div>
-        <div class="hya-books">
-            <a href="index.html">HYA<br>BOOKS</a>
-        </div>
-        <div class="menu ">
-            <a href="tatcasanpham.html"><img src="./assets/css/image/menu.png" alt="Menu" /></a>
-        </div>
-        <div class="more1">
-            <img src="./assets/css/image/more1.png" alt="More" />
-        </div>
-        <div class="search">
-            <img src="./assets/css/image/search.png" alt="Search" />
-            <input type="text" class="search-input" placeholder="Tìm kiếm... nhập và nhấn Enter.">
-        </div>
-        <div class="notif">
-            <a href="notif.html"><img src="./assets/css/image/notif.png" alt="Notification" /></a>
-        </div>
-        <div class="giohang">
-            <a href="cart.html"><img src="./assets/css/image/giohang.png" alt="Cart"></a>
-        </div>
-        <div class="acc">
-            <a href="account.html"><img src="./assets/css/image/acc.png" alt="Account" /></a>
-        </div>
-    </div>
-    <div class="banner-qc">
-        <a href="tatcasanpham.html"><img src="assets/css/image/Frame 45.png"></a>
-    </div>
-    <div class="banner2">
-        <a href="tatcasanpham.html"><img src="assets/css/image/banner2.png"></a>
-    </div>
-    <div class="osach hidden-animation2">
-        <div class="ngang"></div>
-        <div class="danhmuccap1">
-            Cấp 1
-        </div>
-        <div class="lop1"><a href="tatcasanpham.html"><img src="assets/css/image/tv1.png"><h1>SGK Lớp 1</h1></a></div>
-        <div class="lop2"><a href="tatcasanpham.html"><img src="assets/css/image/tv2.jpg"><h1>SGK Lớp 2</h1></div>
-        <div class="lop3"><a href="tatcasanpham.html"><img src="assets/css/image/tv3.jpg"><h1>SGK Lớp 3</h1></div>
-        <div class="lop4"><a href="tatcasanpham.html"><img src="assets/css/image/tv4.jpg"><h1>SGK Lớp 4</h1></div>
-        <div class="lop5"><a href="tatcasanpham.html"><img src="assets/css/image/toan5.jpg"><h1>SGK Lớp 5</h1></div>
-        
-    </div>
-    <div class="osach1 hidden-animation6">
-        <div class="ngang1"></div>
-        <div class="danhmuccap2">
-            Cấp 2
-        </div>
-        <div class="lop1"><a href="tatcasanpham.html"><img src="assets/css/image/toan6.jpg"><h1>SGK Lớp 6</h1></a></div>
-        <div class="lop2"><a href="tatcasanpham.html"><img src="assets/css/image/toan7.jpg"><h1>SGK Lớp 7</h1></div>
-        <div class="lop3"><a href="tatcasanpham.html"><img src="assets/css/image/toan8.png"><h1>SGK Lớp 8</h1></div>
-        <div class="lop4"><a href="tatcasanpham.html"><img src="assets/css/image/toan9.png"><h1>SGK Lớp 9</h1></div>
-    </div>
-    <div class="osach2 hidden-animation2">
-        <div class="ngang2"></div>
-        <div class="danhmuccap3">
-            Cấp 3
-        </div>
-        <div class="lop1"><a href="tatcasanpham.html"><img src="assets/css/image/toan10.png"><h1>SGK Lớp 10</h1></a></div>
-        <div class="lop2"><a href="tatcasanpham.html"><img src="assets/css/image/tv11.jpeg"><h1>SGK Lớp 11</h1></div>
-        <div class="lop3"><a href="tatcasanpham.html"><img src="assets/css/image/tv121.png"><h1>SGK Lớp 12</h1></div>
-    </div>
-    <footer>
-        <div class="kedoc"></div>
-        <div class="logohya1">
-            <img src="./assets/css/image/logohya.png" alt="Logo">
-        </div>
-        <div class="hya-books1">
-            <a href="index.html">HYA<br>BOOKS</a>
-        </div>
-        <div class="gioithieu1">
-            613 Âu cơ, Phường Phú Trung, Quận Tân Phú, TP.HCM.<br>
-            HYABooks.com nhận đặt hàng trực tuyến và giao hàng tận nơi.<br>
-            KHÔNG hỗ trợ đặt mua và nhận hàng trực tiếp tại văn phòng<br>
-            cũng như tất cả Hệ Thống HYABooks trên toàn quốc.
-        </div>
-        <div class="fblink">
-            <a href="https://www.facebook.com/profile.php?id=61566572446709">
-                <img src="./assets/css/image/image 108.png" alt="facebook">
-            </a>
-        </div>
-        <div class="xlink">
-            <a href="https://www.facebook.com/profile.php?id=61566572446709">
-                <img src="./assets/css/image/image 109.png" alt="twitter">
-            </a>
-        </div>
-        <div class="inslink">
-            <a href="https://www.instagram.com/hya.books/">
-                <img src="./assets/css/image/Group 43.png" alt="instagram">
-            </a>
-        </div>
-        <div class="dichvu">
-            <span class="bold">DỊCH VỤ</span><br>
-            <a href="dichvu.html">
-            Điều khoản sử dụng<br>
-            Chính sách bảo mật thông tin cá nhân<br>
-            Chính sách bảo mật thanh toán<br>
-            Giới thiệu</a>
-        </div>
-        <div class="hotro">
-            <span class="bold">HỖ TRỢ</span><br>
-            <a href="hotro.html">
-            Chính sách đổi - trả - hoàn tiền<br>
-            Chính sách bảo hành - bồi hoàn<br>
-            Chính sách vận chuyển<br>
-            Chính sách khách sỉ</a>
-        </div>
-        <div class="taikhoancuatoi">
-            <span class="bold">TÀI KHOẢN CỦA TÔI</span><br>
-            <a href="taikhoancuatoi.html">
-            Đăng nhập/Tạo mới tài khoản<br>
-            Thay đổi địa chỉ khách hàng<br>
-            Chi tiết tài khoản<br>
-            Lịch sử mua hàng</a>
-        </div>
-        <div class="lienhe">
-            <span class="bold">LIÊN HỆ</span><br>
-            613 Âu Cơ, Tan Phu, TP. HCM<br>
-            cskh@hyabooks.com<br> 
-            0797909109<br>
-        </div>
-    </footer>
-    <script>
-        const handleIntersection = (entries, observer) => {
-			entries.forEach(entry => {
-				if (entry.isIntersecting) {
-					// Thêm lớp 'show-animation1' nếu phần tử có lớp 'hidden-animation1'
-					if (entry.target.classList.contains('hidden-animation1')) {
-						entry.target.classList.add('show-animation1');
-					}
-					// Thêm lớp 'show-animation2' nếu phần tử có lớp 'hidden-animation2'
-					if (entry.target.classList.contains('hidden-animation2')) {
-						entry.target.classList.add('show-animation2');
-					}
-					if (entry.target.classList.contains('hidden-animation3')) {
-						entry.target.classList.add('show-animation3');
-					}
-					if (entry.target.classList.contains('hidden-animation4')) {
-						entry.target.classList.add('show-animation4');
-					}
-					if (entry.target.classList.contains('hidden-animation5')) {
-						entry.target.classList.add('show-animation5');
-					}
-					if (entry.target.classList.contains('hidden-animation6')) {
-						entry.target.classList.add('show-animation6');
-					}
-					if (entry.target.classList.contains('hidden-animation7')) {
-						entry.target.classList.add('show-animation7');
-					}
-					if (entry.target.classList.contains('hidden-animation8')) {
-						entry.target.classList.add('show-animation8');
-					}
-					observer.unobserve(entry.target); 
-				}
-			});
-		};
 
-		const observerOptions = {
-			root: null, 
-			threshold: 0.1 
-		};
+  <!-- ============ MÀN HÌNH KHỞI ĐỘNG ============ -->
+  <div id="splash" class="splash">
+    <div class="splash-ring"><img src="assets/img/logo-vhu-tron.png" alt="Logo Trường Đại học Văn Hiến" /></div>
+    <div class="splash-title">VHU Library</div>
+    <div class="splash-sub">Thư viện Khoa Công nghệ thông tin</div>
+    <div class="splash-bar"><span></span></div>
+  </div>
 
-		const observer = new IntersectionObserver(handleIntersection, observerOptions);
+  <!-- ============ ĐĂNG NHẬP / ĐĂNG KÝ ============ -->
+  <section id="auth" class="auth hidden">
+    <div class="auth-hero">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+      <div class="auth-hero-inner">
+        <div class="auth-brand">
+          <img src="assets/img/logo-vhu-tron.png" alt="Logo VHU" />
+          <div><b>VHU Library</b><span>Khoa Công nghệ thông tin</span></div>
+        </div>
+        <h1>Mượn giáo trình<br/><em>nhanh – gọn – đúng hạn</em></h1>
+        <p>Hệ thống thư viện cho sinh viên 5 ngành: Mạng máy tính, Khoa học dữ liệu, Thiết kế đồ họa, Công nghệ phần mềm và Hệ thống thông tin.</p>
+        <div class="auth-majors">
+          <span>Mạng máy tính</span><span>Khoa học dữ liệu</span><span>Thiết kế đồ họa</span><span>Công nghệ phần mềm</span><span>Hệ thống thông tin</span>
+        </div>
+        <div class="auth-cta">
+          <a class="btn btn-white" id="apkLinkHero" href="#" download>Tải app Android (APK)</a>
+          <button class="btn btn-glass" id="previewAppBtn" type="button">Xem giao diện app</button>
+        </div>
+      </div>
+      <div class="hero-phone" aria-hidden="true">
+        <div class="phone phone-sm"><div class="phone-notch"></div><div class="phone-screen" id="heroPhoneScreen"></div></div>
+      </div>
+    </div>
 
-		document.querySelectorAll('.hidden-animation1, .hidden-animation2,.hidden-animation3, .hidden-animation4,.hidden-animation5,.hidden-animation6,.hidden-animation7,.hidden-animation8').forEach(element => observer.observe(element));
-		
-        document.querySelector('.search-input').addEventListener('keypress', function(event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                const keyword = document.querySelector('.search-input').value;
-                window.location.href = `tatcasanpham.html?search=${encodeURIComponent(keyword)}`;   
-            }
-        });
-    </script>
+    <div class="auth-panel">
+      <div class="auth-mobile-head">
+        <img src="assets/img/logo-vhu-tron.png" alt="Logo VHU" />
+        <b>VHU Library</b>
+        <span>Thư viện Khoa Công nghệ thông tin</span>
+      </div>
+      <div class="auth-card">
+        <img class="auth-logo" src="assets/img/logo-vhu.png" alt="Trường Đại học Văn Hiến" />
+
+        <div class="seg" role="tablist">
+          <span class="seg-pill"></span>
+          <button class="seg-btn active" data-auth-tab="login" role="tab">Đăng nhập</button>
+          <button class="seg-btn" data-auth-tab="register" role="tab">Đăng ký sinh viên</button>
+        </div>
+
+        <form id="loginForm" class="form" autocomplete="on">
+          <label>MSSV hoặc email
+            <input name="identifier" required placeholder="VD: 221A010001" autocomplete="username" />
+            <small class="hint">Sinh viên nhập MSSV · Quản trị viên nhập email</small>
+          </label>
+          <label>Mật khẩu
+            <div class="pw-wrap">
+              <input name="password" type="password" required placeholder="Nhập mật khẩu" autocomplete="current-password" />
+              <button type="button" class="pw-toggle" data-pw>Hiện</button>
+            </div>
+          </label>
+          <div class="form-error" id="loginError"></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit"><span>Đăng nhập</span></button>
+          <div class="demo-box" id="demoBox">
+            <div class="demo-title">Chế độ demo · tài khoản sinh viên mẫu</div>
+            <button type="button" class="demo-acc" data-u="221A010001" data-p="123456">
+              <b>Nguyễn Văn An</b><span>MSSV 221A010001 · mật khẩu 123456</span>
+            </button>
+          </div>
+        </form>
+
+        <form id="registerForm" class="form hidden" autocomplete="on">
+          <div class="row-2">
+            <label>MSSV
+              <input name="mssv" required placeholder="221A010001" maxlength="10" style="text-transform:uppercase" />
+            </label>
+            <label>Ngành
+              <select name="major" id="regMajor" required></select>
+            </label>
+          </div>
+          <label>Họ và tên
+            <input name="name" required placeholder="Nguyễn Văn A" />
+          </label>
+          <div class="row-2">
+            <label>Email liên hệ
+              <input name="contactEmail" type="email" required placeholder="ban@gmail.com" />
+            </label>
+            <label>Số điện thoại
+              <input name="phone" required placeholder="09xx xxx xxx" />
+            </label>
+          </div>
+          <div class="row-2">
+            <label>Mật khẩu
+              <input name="password" type="password" required minlength="6" />
+            </label>
+            <label>Nhập lại mật khẩu
+              <input name="password2" type="password" required minlength="6" />
+            </label>
+          </div>
+          <div class="form-error" id="registerError"></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Tạo tài khoản</button>
+          <p class="hint center">Sau khi đăng ký, thư viện sẽ cấp quyền mượn sách cho tài khoản của bạn.</p>
+        </form>
+
+        <p class="auth-foot"><span id="modeBadge" class="mode-badge"></span> © Trường Đại học Văn Hiến</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KHUNG ỨNG DỤNG ============ -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/img/logo-vhu-tron.png" alt="VHU" />
+        <div><b>VHU Library</b><small>Khoa CNTT</small></div>
+      </div>
+      <nav id="sideNav" class="side-nav"></nav>
+      <div class="sidebar-foot">
+        <a href="https://lib.vhu.edu.vn/" target="_blank" rel="noopener">Thư viện số VHU ↗</a>
+        <a href="https://cntt.vhu.edu.vn/" target="_blank" rel="noopener">Website Khoa CNTT ↗</a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <img class="topbar-logo" src="assets/img/logo-vhu-tron.png" alt="VHU" />
+        <div class="topbar-title" id="pageTitle">Trang chủ</div>
+        <div class="topbar-search">
+          <span class="ic-wrap" data-ic="search"></span>
+          <input id="topSearch" placeholder="Tìm tên sách, tác giả, môn học..." />
+        </div>
+        <button class="icon-btn" id="refreshBtn" title="Làm mới dữ liệu"><span data-ic="refresh"></span></button>
+        <div class="notif-wrap">
+          <button class="icon-btn" id="notifBtn" title="Thông báo"><span data-ic="bell"></span><i id="notifCount" class="count hidden">0</i></button>
+          <div class="notif-panel hidden" id="notifPanel"></div>
+        </div>
+        <button class="user-chip" id="userChip">
+          <div class="avatar" id="userAvatar">A</div>
+          <div class="user-chip-text"><b id="userName">—</b><small id="userRole">—</small></div>
+        </button>
+      </header>
+      <main id="view" class="view"></main>
+    </div>
+
+    <nav id="bottomNav" class="bottom-nav"></nav>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+  <div id="toasts" class="toasts"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

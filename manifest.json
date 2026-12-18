@@ -1,0 +1,16 @@
+{
+  "name": "VHU Library – Thư viện Khoa CNTT",
+  "short_name": "VHU Library",
+  "description": "Ứng dụng mượn sách thư viện cho sinh viên Khoa Công nghệ thông tin – Trường Đại học Văn Hiến",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A3A82",
+  "theme_color": "#0A3A82",
+  "lang": "vi",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

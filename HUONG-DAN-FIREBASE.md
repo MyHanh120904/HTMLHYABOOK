@@ -1,0 +1,43 @@
+# Hướng dẫn bật Firebase (dữ liệu dùng chung web + app)
+
+Khi chưa cấu hình Firebase, web và app chạy **chế độ demo**: mỗi máy lưu dữ liệu riêng.
+Làm các bước dưới (khoảng 10 phút, miễn phí) để web, app Android và iPhone **dùng chung một dữ liệu**.
+
+## 1. Tạo dự án
+1. Vào https://console.firebase.google.com → **Add project** → đặt tên, ví dụ `thu-vien-vhu` (có thể tắt Google Analytics).
+2. Trong dự án: **Build → Authentication → Get started → Sign-in method → Email/Password → Enable → Save**.
+3. **Build → Firestore Database → Create database** → chọn vùng `asia-southeast1` → **Production mode**.
+
+## 2. Dán quy tắc bảo mật
+Firestore Database → tab **Rules** → xoá hết → dán toàn bộ nội dung file [`firebase/firestore.rules`](firebase/firestore.rules) → **Publish**.
+
+## 3. Tạo tài khoản quản trị
+Authentication → **Users → Add user**, tạo 2 tài khoản:
+- `myhanh120904@gmail.com`
+- `xuanmai27092002@gmail.com`
+
+Mật khẩu do chị tự đặt (nên dùng mật khẩu **khác** mật khẩu Gmail thật).
+Lần đầu đăng nhập, hệ thống tự tạo hồ sơ quản trị cho 2 email này.
+
+## 4. Lấy mã cấu hình
+Project settings (bánh răng) → **General → Your apps → biểu tượng `</>` (Web)** → đặt tên → **Register app**.
+Copy 2 giá trị `apiKey` và `projectId`, dán vào file `js/config.js`:
+
+```js
+const FIREBASE_CONFIG = { apiKey: "AIza....", projectId: "thu-vien-vhu" };
+```
+
+App điện thoại tự lấy cấu hình này khi chạy `npm start` (script đồng bộ `mobile/scripts/sync-shared.js`).
+
+> `apiKey` của Firebase Web **không phải mật khẩu**, để công khai được; dữ liệu được bảo vệ bằng quy tắc ở bước 2.
+
+## 5. Nạp sách mẫu
+Đăng nhập web bằng tài khoản quản trị → **Tài khoản → Nạp sách mẫu vào Firebase**.
+Xong. Sinh viên tự đăng ký bằng MSSV (VD `221A010001`), quản trị viên vào **Người dùng** để cấp quyền mượn.
+
+## Phân quyền
+| Vai trò | Được làm |
+|---|---|
+| Sinh viên | Xem sách, gửi phiếu mượn (khi đã được cấp quyền), huỷ phiếu đang chờ |
+| Thủ thư | Duyệt / từ chối / nhận trả / gia hạn, quản lý sách |
+| Quản trị viên | Như thủ thư + phân quyền, cấp quyền mượn, khoá tài khoản, xem lịch sử đăng nhập |

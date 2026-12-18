@@ -1,0 +1,38 @@
+# Tự đăng app lên Expo để mở bằng Expo Go (iPhone + Android) – không cần máy tính bật.
+# Cần 1 lần: GitHub → Settings → Secrets and variables → Actions → New secret
+#   Tên: EXPO_TOKEN   Giá trị: token tạo ở expo.dev → Account settings → Access tokens
+name: Đăng app lên Expo Go
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["mobile/**", "js/data.js", "js/config.js", ".github/workflows/expo-go.yml"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Cài thư viện
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx expo install expo-updates
+          npm run sync
+
+      - name: Đăng bản cập nhật
+        working-directory: mobile
+        env:
+          MSG: ${{ github.event.head_commit.message || 'Cập nhật' }}
+        run: eas update --branch preview --message "$MSG" --non-interactive
