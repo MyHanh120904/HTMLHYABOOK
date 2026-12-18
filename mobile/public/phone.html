@@ -56,7 +56,9 @@
   <script>
     const q = new URLSearchParams(location.search);
     const app = document.getElementById("app");
-    app.src = q.get("src") || "/";
+    // Chỉ cho mở trang cùng địa chỉ với trang này (chặn link lạ / javascript:)
+    const safeSrc = (v) => { try { const u = new URL(v, location.href); return (u.protocol === "http:" || u.protocol === "https:") && u.origin === location.origin ? u.href : null; } catch { return null; } };
+    app.src = safeSrc(q.get("src") || "") || "/";
     const wrap = document.getElementById("wrap");
     const fit = () => { const s = Math.min(1, (innerWidth - 20) / 470, (innerHeight - 20) / 960); wrap.style.transform = `scale(${s})`; };
     addEventListener("resize", fit); fit();
