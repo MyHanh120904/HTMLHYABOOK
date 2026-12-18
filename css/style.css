@@ -117,7 +117,7 @@ svg.ic { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentC
 .auth-brand img { width: 58px; height: 58px; border-radius: 50%; filter: drop-shadow(0 6px 16px rgba(0,0,0,.25)); }
 .auth-brand b { display: block; font-size: 20px; }
 .auth-brand span { opacity: .8; font-size: 13px; }
-.auth-hero h1 { font-size: 42px; line-height: 1.15; font-weight: 800; margin-bottom: 24px; }
+.auth-hero h1 { font-size: 42px; line-height: 1.15; font-weight: 800; margin-bottom: 16px; }
 .auth-hero h1 em { font-style: normal; background: linear-gradient(90deg, #fff, #9BD4FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .auth-hero p { opacity: .9; font-size: 16px; margin-bottom: 22px; }
 .auth-majors { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
