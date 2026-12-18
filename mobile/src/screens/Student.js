@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../ctx";
 import { BookCover, Btn, Card, Chips, Empty, ErrorText, FadeIn, Field, Header, Notice, Section, Sheet, Stat, Tag, Tap } from "../ui";
 import { C, DAY, daysBetween, fmtDate, fmtTime, majorOf, money, norm, shade, shadow, sod, weekday } from "../theme";
-import { MAJORS, RULES, VHU_LIB_URL } from "../shared";
+import { LANGS, MAJORS, RULES, VHU_LIB_URL, langOf } from "../shared";
 import { Store } from "../store";
 import { availTag, available, booksOfMajor, fineOf, isActive, isOverdue, isStaff, loanStatus } from "../logic";
 
@@ -32,7 +32,7 @@ export function BookCard({ book, index, width }) {
           <Text style={s.bookAuthor} numberOfLines={1}>{book.author}</Text>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
             <Tag text={t.text} color={t.color} bg={t.bg} />
-            <Text style={{ color: C.muted, fontSize: 11 }}>{book.year}</Text>
+            <Text style={{ color: C.muted, fontSize: 11 }}>{langOf(book) === "vi" ? "Tiếng Việt" : "Tiếng Anh"}</Text>
           </View>
         </View>
       </Tap>
@@ -106,13 +106,14 @@ export function Books() {
   const [major, setMajor] = useState(filter || "all");
   const [q, setQ] = useState("");
   const [onlyAvail, setOnlyAvail] = useState(false);
+  const [lang, setLang] = useState("all");
   React.useEffect(() => { if (filter) setMajor(filter); }, [filter]);
   const list = useMemo(() => {
     const k = norm(q);
     return booksOfMajor(data.books, major)
-      .filter((b) => (!k || norm(`${b.title} ${b.author} ${b.course} ${b.id}`).includes(k)) && (!onlyAvail || available(b) > 0))
+      .filter((b) => (!k || norm(`${b.title} ${b.author} ${b.course} ${b.id}`).includes(k)) && (!onlyAvail || available(b) > 0) && (lang === "all" || langOf(b) === lang))
       .sort((a, b) => a.title.localeCompare(b.title));
-  }, [data.books, major, q, onlyAvail]);
+  }, [data.books, major, q, onlyAvail, lang]);
   const colW = (Math.min(width, 700) - 16 * 2 - 12) / 2;
   return (
     <View style={{ flex: 1 }}>
@@ -121,6 +122,8 @@ export function Books() {
       </Header>
       <View style={{ paddingTop: 12 }}>
         <Chips value={major} onChange={setMajor} items={[{ value: "all", label: "Tất cả", count: data.books.length }, ...MAJORS.map((m) => ({ value: m.id, label: m.name, count: booksOfMajor(data.books, m.id).length }))]} />
+        <View style={{ height: 8 }} />
+        <Chips value={lang} onChange={setLang} items={[{ value: "all", label: "Mọi ngôn ngữ" }, ...LANGS.map((l) => ({ value: l.id, label: l.name }))]} />
         <Tap onPress={() => setOnlyAvail(!onlyAvail)} style={{ alignSelf: "flex-start", marginLeft: 16, marginTop: 8 }}>
           <View style={[s.toggle, onlyAvail && { backgroundColor: C.sky, borderColor: C.blue }]}>
             <View style={[s.box, onlyAvail && { backgroundColor: C.blue, borderColor: C.blue }]}>{onlyAvail && <Text style={{ color: "#fff", fontSize: 10 }}>✓</Text>}</View>
@@ -236,7 +239,7 @@ export function BookSheet({ id, onClose }) {
       <Text style={{ color: C.muted, marginBottom: 8 }}>{b.author}</Text>
       <Text style={{ color: C.text, lineHeight: 20 }}>{b.desc}</Text>
       <View style={s.metaGrid}>
-        {[["Môn học", b.course], ["Nhà xuất bản", b.publisher], ["Năm xuất bản", b.year], ["Số trang", b.pages], ["Mã sách · Kệ", `${b.id} · ${b.shelf || "—"}`], ["Còn / Tổng", `${a} / ${b.qty}`]].map(([k, v]) => (
+        {[["Môn học", b.course], ["Nhà xuất bản", b.publisher], ["Ngôn ngữ", langOf(b) === "vi" ? "Tiếng Việt" : "Tiếng Anh"], ["Năm xuất bản", b.year || ""], ["Số trang", b.pages || ""], ["Mã sách · Kệ", `${b.id} · ${b.shelf || "—"}`], ["Còn / Tổng", `${a} / ${b.qty}`]].map(([k, v]) => (
           <View key={k} style={{ width: "50%", paddingVertical: 6, paddingRight: 8 }}>
             <Text style={s.dLabel}>{k}</Text><Text style={{ fontWeight: "700", color: C.text, fontSize: 13.5 }}>{v || "—"}</Text>
           </View>

@@ -215,7 +215,7 @@ function TabBar({ tabs, current, onChange, badges }) {
 
 const s = StyleSheet.create({
   splash: { flex: 1, alignItems: "center", justifyContent: "center" },
-  splashRing: { width: 124, height: 124, borderRadius: 62, backgroundColor: "#fff", padding: 6, borderWidth: 8, borderColor: "rgba(255,255,255,0.25)" },
+  splashRing: { width: 124, height: 124, borderRadius: 62 },
   splashTitle: { color: "#fff", fontSize: 28, fontWeight: "800", marginTop: 22 },
   splashSub: { color: "rgba(255,255,255,0.85)", marginTop: 2 },
   splashBar: { width: 170, height: 4, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.22)", marginTop: 22, overflow: "hidden" },

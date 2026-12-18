@@ -176,7 +176,7 @@
       <div class="book-body">
         <div class="book-title">${esc(b.title)}</div>
         <div class="book-author">${esc(b.author)}</div>
-        <div class="book-foot">${availTag(b)}<span class="muted" style="font-size:12px">${esc(b.year)}</span></div>
+        <div class="book-foot">${availTag(b)}<span class="muted" style="font-size:12px">${langOf(b) === "vi" ? "Tiếng Việt" : "Tiếng Anh"}</span></div>
       </div></button>`;
   const stat = (label, val, color, i, fmt = "") => `<div class="stat reveal" style="--c:${color};--i:${i}"><div class="bar"></div><small>${label}</small><b data-count="${val}" ${fmt ? `data-fmt="${fmt}"` : ""}>0</b></div>`;
 
@@ -326,6 +326,7 @@
           <option value="new">Năm xuất bản mới nhất</option>
           <option value="avail">Còn nhiều nhất</option>
         </select>
+        <select id="bookLang"><option value="">Mọi ngôn ngữ</option>${LANGS.map((l) => `<option value="${l.id}">${l.name}</option>`).join("")}</select>
         <label class="check"><input type="checkbox" id="onlyAvail" /> Chỉ sách còn</label>
       </div>
       <div class="chips" id="majorChips">
@@ -341,13 +342,14 @@
       const q = norm($("#bookSearch").value);
       const sort = $("#bookSort").value;
       const list = (major === "all" ? data.books : booksOfMajor(major)).filter((b) =>
-        (!q || norm(`${b.title} ${b.author} ${b.course} ${b.publisher} ${b.id}`).includes(q)) && (!$("#onlyAvail").checked || available(b) > 0));
+        (!q || norm(`${b.title} ${b.author} ${b.course} ${b.publisher} ${b.id}`).includes(q)) && (!$("#onlyAvail").checked || available(b) > 0) && (!$("#bookLang").value || langOf(b) === $("#bookLang").value));
       list.sort((a, b) => sort === "new" ? b.year - a.year : sort === "avail" ? available(b) - available(a) : a.title.localeCompare(b.title, "vi"));
       $("#bookCount").textContent = `${major === "all" ? "Tất cả ngành" : majorOf(major).name} · ${list.length} đầu sách`;
       $("#bookGrid").innerHTML = list.length ? list.map(bookCard).join("") : `<div class="empty" style="grid-column:1/-1"><b>Không tìm thấy sách</b>Thử từ khoá khác hoặc chọn ngành khác.</div>`;
     };
     $("#bookSearch").oninput = draw;
     $("#bookSort").onchange = draw;
+    $("#bookLang").onchange = draw;
     $("#onlyAvail").onchange = draw;
     $("#majorChips").onclick = (e) => {
       const c = e.target.closest("[data-major]");
@@ -731,7 +733,7 @@
         <tbody>${list.map((b, i) => `<tr style="--i:${Math.min(i, 15)}">
           <td><div class="cell">${miniCover(b)}<div><b>${esc(b.title)}</b><small>${esc(b.id)} · ${esc(b.author)}</small></div></div></td>
           <td><span class="tag tag-blue plain">${majorOf(b.major).short}</span><br/><small class="muted">${esc(b.course)}</small></td>
-          <td>${esc(b.publisher)}<br/><small class="muted">${esc(b.year)}</small></td>
+          <td>${esc(b.publisher)}<br/><small class="muted">${b.year ? esc(b.year) + " · " : ""}${langOf(b) === "vi" ? "Tiếng Việt" : "Tiếng Anh"}</small></td>
           <td>${esc(b.shelf)}</td>
           <td><b>${available(b)}</b> / ${esc(b.qty)}</td>
           <td><div class="actions"><button class="btn btn-ghost btn-sm" data-book="${esc(b.id)}">Xem</button><button class="btn btn-outline btn-sm" data-edit-book="${esc(b.id)}">Sửa</button><button class="btn btn-danger btn-sm" data-del-book="${esc(b.id)}">Xoá</button></div></td>
@@ -1133,8 +1135,6 @@
   }
   function bindAuth() {
     $("#regMajor").innerHTML = MAJORS.map((m) => `<option value="${esc(m.id)}">${m.name}</option>`).join("");
-    $("#modeBadge").textContent = Store.mode === "firebase" ? "Firebase" : "Chế độ demo";
-    $("#demoBox").classList.toggle("hidden", Store.mode !== "local");
     $("#apkLinkHero").href = APK_URL;
     $("#apkLinkHero").classList.add("hidden");
     checkApk().then((ok) => ok && $("#apkLinkHero").classList.remove("hidden"));
@@ -1147,11 +1147,6 @@
       $("#loginForm").classList.toggle("hidden", reg);
       $("#registerForm").classList.toggle("hidden", !reg);
       (reg ? $("#registerForm") : $("#loginForm")).classList.add("anim");
-    });
-    $$(".demo-acc").forEach((b) => b.onclick = () => {
-      $("#loginForm").identifier.value = b.dataset.u;
-      $("#loginForm").password.value = b.dataset.p;
-      $("#loginError").textContent = "";
     });
     $("#loginForm").onsubmit = async (e) => {
       e.preventDefault();

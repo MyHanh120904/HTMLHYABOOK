@@ -95,15 +95,6 @@ export default function Auth({ onLogin }) {
                   </View>
                   <ErrorText text={err} />
                   <Btn title="Đăng nhập" onPress={doLogin} loading={busy} />
-                  {Store.mode === "local" && (
-                    <Tap onPress={() => { setId("221A010001"); setPw("123456"); setErr(""); }} style={s.demo}>
-                      <Text style={{ fontSize: 12, color: C.muted, textAlign: "center", marginBottom: 6 }}>Chế độ demo · tài khoản sinh viên mẫu</Text>
-                      <View style={s.demoAcc}>
-                        <Text style={{ fontWeight: "800", color: C.navy, fontSize: 13 }}>Nguyễn Văn An</Text>
-                        <Text style={{ color: C.muted, fontSize: 12 }}>MSSV 221A010001 · mật khẩu 123456</Text>
-                      </View>
-                    </Tap>
-                  )}
                 </FadeIn>
               ) : (
                 <FadeIn key="register" from={10}>
@@ -130,7 +121,7 @@ export default function Auth({ onLogin }) {
               )}
             </View>
           </FadeIn>
-          <Text style={s.foot}>{Store.mode === "firebase" ? "Firebase" : "Chế độ demo"} · © Trường Đại học Văn Hiến</Text>
+          <Text style={s.foot}>© Trường Đại học Văn Hiến</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -140,8 +131,8 @@ export default function Auth({ onLogin }) {
 const s = StyleSheet.create({
   top: { alignItems: "center", paddingBottom: 64, overflow: "hidden" },
   blob: { position: "absolute", width: 260, height: 260, borderRadius: 130, backgroundColor: "rgba(255,255,255,0.09)" },
-  logoRing: { width: 92, height: 92, borderRadius: 46, backgroundColor: "#fff", padding: 5, borderWidth: 6, borderColor: "rgba(255,255,255,0.25)" },
-  logo: { width: "100%", height: "100%", borderRadius: 40 },
+  logoRing: { width: 92, height: 92, borderRadius: 46 },
+  logo: { width: "100%", height: "100%", borderRadius: 46 },
   brand: { color: "#fff", fontSize: 24, fontWeight: "800", marginTop: 12, textAlign: "center" },
   brandSub: { color: "rgba(255,255,255,0.85)", fontSize: 13, textAlign: "center" },
   card: { backgroundColor: "#fff", borderRadius: 26, padding: 18, ...shadow, shadowOpacity: 0.16 },

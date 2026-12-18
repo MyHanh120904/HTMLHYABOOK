@@ -28,8 +28,8 @@ function toLoginEmail(identifier) {
    CHẾ ĐỘ DEMO
    ======================================================= */
 function createLocalStore() {
-  const DB_KEY = "vhulib_app_db_v2";
-  const SESSION_KEY = "vhulib_app_session_v2";
+  const DB_KEY = "vhulib_app_db_v3";
+  const SESSION_KEY = "vhulib_app_session_v3";
   let db = null;
 
   function seed() {

@@ -117,8 +117,32 @@ const SEED_BOOKS = [
   { id: "B505", title: "The Data Warehouse Toolkit (3rd ed.)", author: "Ralph Kimball, Margy Ross", publisher: "Wiley", year: 2013, major: "httt", course: "Kho dữ liệu & BI", pages: 600, qty: 3, shelf: "F6-05",
     desc: "Mô hình hoá chiều (dimensional modeling) cho kho dữ liệu và hệ thống báo cáo." },
   { id: "B506", title: "Business Intelligence, Analytics, and Data Science (4th ed.)", author: "Ramesh Sharda, Dursun Delen, Efraim Turban", publisher: "Pearson", year: 2018, major: "httt", course: "Hệ hỗ trợ ra quyết định", pages: 512, qty: 3, shelf: "F6-06",
-    desc: "Phân tích kinh doanh, kho dữ liệu, khai phá dữ liệu và hệ hỗ trợ ra quyết định trong doanh nghiệp." }
+    desc: "Phân tích kinh doanh, kho dữ liệu, khai phá dữ liệu và hệ hỗ trợ ra quyết định trong doanh nghiệp." },
+
+  /* ---------- SÁCH TIẾNG VIỆT ---------- */
+  { id: "B111", title: "Mạng máy tính", author: "Phạm Thế Quế", publisher: "NXB Thông tin và Truyền thông", year: 0, major: "mmt", course: "Mạng máy tính căn bản", pages: 0, qty: 6, shelf: "B2-11", featured: true,
+    desc: "Giáo trình tiếng Việt về kiến trúc mạng, mô hình OSI và TCP/IP, mạng cục bộ, định tuyến và các dịch vụ mạng." },
+  { id: "B112", title: "Mạng máy tính và các hệ thống mở", author: "Nguyễn Thúc Hải", publisher: "NXB Giáo dục", year: 0, major: "mmt", course: "Mạng máy tính căn bản", pages: 0, qty: 4, shelf: "B2-12",
+    desc: "Tài liệu tiếng Việt kinh điển về các tầng giao thức, chuẩn hoá mạng và kết nối các hệ thống mở." },
+  { id: "B211", title: "Machine Learning cơ bản", author: "Vũ Hữu Tiệp", publisher: "machinelearningcoban.com", year: 0, major: "khdl", course: "Học máy", pages: 0, qty: 6, shelf: "C3-11", featured: true,
+    desc: "Sách học máy bằng tiếng Việt: hồi quy, phân loại, phân cụm, tối ưu, mạng nơ-ron – có giải thích toán học và ví dụ Python." },
+  { id: "B212", title: "Đắm mình vào Học sâu", author: "Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola (bản dịch tiếng Việt)", publisher: "d2l.aivivn.com", year: 0, major: "khdl", course: "Học sâu", pages: 0, qty: 4, shelf: "C3-12",
+    desc: "Bản dịch tiếng Việt của Dive into Deep Learning: mạng nơ-ron, CNN, RNN, attention, kèm mã nguồn chạy được." },
+  { id: "B311", title: "Đánh cắp như một nghệ sĩ", author: "Austin Kleon", publisher: "Bản dịch tiếng Việt", year: 0, major: "tkdh", course: "Tư duy sáng tạo", pages: 0, qty: 5, shelf: "D4-11",
+    desc: "10 điều giúp người làm sáng tạo tìm cảm hứng, học hỏi từ người đi trước và xây dựng phong cách riêng." },
+  { id: "B411", title: "Cấu trúc dữ liệu và giải thuật", author: "Đỗ Xuân Lôi", publisher: "NXB Đại học Quốc gia Hà Nội", year: 0, major: "cnpm", course: "Cấu trúc dữ liệu & Giải thuật", pages: 0, qty: 6, shelf: "E5-11", featured: true,
+    desc: "Giáo trình tiếng Việt về mảng, danh sách, ngăn xếp, hàng đợi, cây, đồ thị, sắp xếp và tìm kiếm." },
+  { id: "B412", title: "Kỹ nghệ phần mềm", author: "Nguyễn Văn Vỵ, Nguyễn Việt Hà", publisher: "NXB Giáo dục", year: 0, major: "cnpm", course: "Nhập môn Công nghệ phần mềm", pages: 0, qty: 4, shelf: "E5-12",
+    desc: "Quy trình phát triển phần mềm, phân tích yêu cầu, thiết kế, kiểm thử và quản lý dự án phần mềm." },
+  { id: "B413", title: "Toán rời rạc", author: "Nguyễn Đức Nghĩa, Nguyễn Tô Thành", publisher: "NXB Đại học Quốc gia Hà Nội", year: 0, major: "cnpm", course: "Toán rời rạc", pages: 0, qty: 5, shelf: "E5-13",
+    desc: "Lý thuyết tổ hợp, đồ thị và các thuật toán trên đồ thị – nền tảng toán cho sinh viên CNTT." },
+  { id: "B511", title: "Phân tích và thiết kế hệ thống thông tin", author: "Nguyễn Văn Ba", publisher: "NXB Đại học Quốc gia Hà Nội", year: 0, major: "httt", course: "Phân tích thiết kế hệ thống", pages: 0, qty: 6, shelf: "F6-11", featured: true,
+    desc: "Phương pháp khảo sát, phân tích chức năng, mô hình dữ liệu và thiết kế hệ thống thông tin quản lý." }
 ];
+
+/* Ngôn ngữ của sách: tự nhận biết tiếng Việt qua dấu trong tên sách (sách thêm mới cũng tự nhận) */
+const LANGS = [{ id: "vi", name: "Tiếng Việt" }, { id: "en", name: "Tiếng Anh" }];
+const langOf = (b) => b.lang || (/[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(b.title || "") ? "vi" : "en");
 
 /* ---------------------------------------------------------
    Tài khoản cho CHẾ ĐỘ DEMO (khi chưa cấu hình Firebase).

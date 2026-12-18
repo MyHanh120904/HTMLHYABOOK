@@ -67,8 +67,8 @@ const Store = (() => {
      CHẾ ĐỘ DEMO – localStorage
      ======================================================= */
   const LocalStore = (() => {
-    const DB_KEY = "vhulib_db_v2";
-    const SESSION_KEY = "vhulib_session_v2";
+    const DB_KEY = "vhulib_db_v3";
+    const SESSION_KEY = "vhulib_session_v3";
     let db;
 
     function seed() {
