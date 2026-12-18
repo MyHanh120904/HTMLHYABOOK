@@ -65,11 +65,14 @@
   const available = (b) => Math.max(0, Number(b.qty) - Number(b.borrowed || 0));
   const isOverdue = (l) => l.status === "borrowing" && sod(Date.now()) > sod(l.dueDate);
   const activeOfUser = (uid) => data.loans.filter((l) => l.userId === uid && (l.status === "pending" || l.status === "borrowing"));
+  // Phí trễ hạn: đã trả sách thì dùng số tiền đã chốt lúc trả; đang mượn thì tạm tính đến hôm nay
   const fineOf = (l) => {
+    if (l.status === "returned" && typeof l.fine === "number") return l.fine;
     const end = l.status === "returned" ? l.returnedAt : Date.now();
     const late = daysBetween(l.dueDate, end);
     return late > 0 ? late * RULES.finePerDay : 0;
   };
+  const fineDue = (l) => l.status === "returned" && fineOf(l) > 0 && !l.finePaid; // đã trả sách, chưa nộp phí
   const booksOfMajor = (mid) => data.books.filter((b) => b.major === mid || b.major === "all");
 
   async function refresh() {
@@ -368,10 +371,10 @@
       ["Chờ duyệt", mine.filter((l) => l.status === "pending")],
       ["Lịch sử", mine.filter((l) => ["returned", "rejected", "cancelled"].includes(l.status))]
     ];
-    const fine = mine.filter((l) => l.status === "borrowing" || l.status === "returned").reduce((s, l) => s + fineOf(l), 0);
+    const fine = mine.filter((l) => fineDue(l) || isOverdue(l)).reduce((s, l) => s + fineOf(l), 0);
     let i = 0;
     return `
-      <div class="notice"><div>Mỗi sinh viên mượn tối đa <b>${RULES.maxBooks}</b> cuốn, mỗi lần tối đa <b>${RULES.maxDays} ngày</b>. Bạn tự chọn <b>ngày nhận</b> và <b>ngày trả</b> khi đăng ký; thư viện sẽ nhắc khi gần đến hạn. Mang thẻ sinh viên khi đến nhận sách.${fine ? `<br/>Phí trễ hạn tạm tính: <b style="color:var(--red)">${money(fine)}</b>` : ""}</div></div>
+      <div class="notice"><div>Mỗi sinh viên mượn tối đa <b>${RULES.maxBooks}</b> cuốn, mỗi lần tối đa <b>${RULES.maxDays} ngày</b>. Bạn tự chọn <b>ngày nhận</b> và <b>ngày trả</b> khi đăng ký; thư viện sẽ nhắc khi gần đến hạn. Mang thẻ sinh viên khi đến nhận sách.<br/>Phí trễ hạn: <b>${money(RULES.finePerDay)}/ngày</b>.${fine ? ` Bạn còn phí chưa nộp: <b style="color:var(--red)">${money(fine)}</b> – vui lòng nộp tại quầy thư viện.` : ""}</div></div>
       ${mine.length === 0 ? `<div class="empty"><b>Bạn chưa có phiếu mượn nào</b>Chọn sách trong kho và bấm “Đăng ký mượn”.<br/><br/><a class="btn btn-primary" href="#/books">Đến kho sách</a></div>` : ""}
       ${groups.filter((g) => g[1].length).map((g) => `
         <section class="section">
@@ -393,7 +396,7 @@
         <span>${left < 0 ? `<b style="color:var(--red)">Trễ ${-left} ngày · ${money(fineOf(l))}</b>` : left === 0 ? `<b style="color:var(--amber)">Hạn trả hôm nay</b>` : `Còn ${left} ngày`}</span>`;
       prog = `<div class="progress ${left < 0 ? "over" : left <= RULES.dueSoonDays ? "warn" : ""}"><span style="width:${Math.max(4, used * 100)}%"></span></div>`;
     } else if (l.status === "returned") {
-      meta = `<span>Nhận: ${fmtDate(l.borrowDate)}</span><span>Đã trả: <b>${fmtDate(l.returnedAt)}</b></span>${fineOf(l) ? `<span style="color:var(--red)">Phí trễ: ${money(fineOf(l))}</span>` : ""}`;
+      meta = `<span>Nhận: ${fmtDate(l.borrowDate)}</span><span>Đã trả: <b>${fmtDate(l.returnedAt)}</b></span>${fineOf(l) ? `<span style="color:${l.finePaid ? "var(--green)" : "var(--red)"}">Phí trễ: ${money(fineOf(l))} · ${l.finePaid ? "đã nộp" : "chưa nộp"}</span>` : ""}`;
       if (b) action = `<button class="btn btn-ghost btn-sm" data-book="${esc(b.id)}">Mượn lại</button>`;
     } else {
       meta = `<span>${fmtDate(l.requestDate)}</span>${l.note ? `<span>Lý do: ${esc(l.note)}</span>` : ""}`;
@@ -615,7 +618,8 @@
       [pending.length, "Yêu cầu mượn chờ duyệt", "Duyệt hoặc từ chối", "#/admin-loans?tab=pending", "#F5A524"],
       [pickToday.length, "Sinh viên nhận sách hôm nay", "Chuẩn bị sách tại quầy", "#/admin-loans?tab=today", "#1565D8"],
       [dueSoon.length, `Sắp đến hạn trả (≤ ${RULES.dueSoonDays} ngày)`, "Nhắc sinh viên trả sách", "#/admin-loans?tab=soon", "#0E8BA8"],
-      [overdue.length, "Phiếu đã quá hạn", "Liên hệ sinh viên, thu phí trễ", "#/admin-loans?tab=overdue", "#D93636"]
+      [overdue.length, "Phiếu đã quá hạn", "Liên hệ sinh viên, thu phí trễ", "#/admin-loans?tab=overdue", "#D93636"],
+      [L.filter(fineDue).length, "Phí trễ hạn chưa thu", "Thu phí tại quầy rồi bấm “Đã thu phí”", "#/admin-loans?tab=fine", "#B42318"]
     ];
     if (isAdmin()) todo.splice(1, 0, [waitingUsers.length, "Tài khoản chờ cấp quyền", "Xác minh MSSV và cấp quyền mượn", "#/admin-users?f=waiting", "#5B4FD6"]);
     const recent = data.logins.slice(0, 6);
@@ -631,7 +635,7 @@
         ${stat("Đầu sách · " + totalCopies + " bản", data.books.length, "#1565D8", 0)}
         ${stat("Đang được mượn", borrowing.length, "#0E8BA8", 1)}
         ${stat("Sinh viên", data.users.filter((u) => u.role === "student").length, "#5B4FD6", 2)}
-        ${stat("Phí trễ hạn", L.filter((l) => l.status === "borrowing" || l.status === "returned").reduce((s, l) => s + fineOf(l), 0), "#D93636", 3, "money")}
+        ${stat("Phí trễ hạn chưa thu", L.filter((l) => fineDue(l) || isOverdue(l)).reduce((s, l) => s + fineOf(l), 0), "#D93636", 3, "money")}
       </div>
       <div class="grid-3 section">
         <div class="card reveal" style="--i:2">
@@ -663,6 +667,7 @@
     ["borrowing", "Đang mượn", (l) => l.status === "borrowing" && !isOverdue(l)],
     ["soon", "Sắp đến hạn", (l) => l.status === "borrowing" && !isOverdue(l) && daysBetween(Date.now(), l.dueDate) <= RULES.dueSoonDays],
     ["overdue", "Quá hạn", isOverdue],
+    ["fine", "Chưa thu phí", (l) => fineDue(l)],
     ["returned", "Đã trả", (l) => l.status === "returned"],
     ["other", "Từ chối / Huỷ", (l) => l.status === "rejected" || l.status === "cancelled"]
   ];
@@ -670,9 +675,16 @@
     const tab = params.get("tab") || "all";
     return `
       <div class="toolbar"><div class="search">${ic("search")}<input id="loanSearch" placeholder="Tìm theo tên, MSSV, tên sách..." /></div></div>
+      ${feeSummary()}
       <div class="chips" id="loanTabs">${LOAN_TABS.map((t) => `<button class="chip ${t[0] === tab ? "active" : ""}" data-tab="${t[0]}">${t[1]} <span class="n">${data.loans.filter(t[2]).length}</span></button>`).join("")}</div>
       <div id="loanTable"></div>`;
   };
+  function feeSummary() {
+    const due = data.loans.filter(fineDue), accruing = data.loans.filter(isOverdue);
+    const paid = data.loans.filter((l) => l.status === "returned" && l.finePaid && fineOf(l) > 0);
+    return `<div class="notice ${due.length ? "warn" : ""}"><div>Phí trễ hạn: <b>${money(RULES.finePerDay)}/ngày</b> · Chưa thu: <b style="color:var(--red)">${money(due.reduce((s, l) => s + fineOf(l), 0))}</b> (${due.length} phiếu) · Đang phát sinh: <b>${money(accruing.reduce((s, l) => s + fineOf(l), 0))}</b> · Đã thu: <b>${money(paid.reduce((s, l) => s + fineOf(l), 0))}</b>
+      ${isAdmin() ? `<button class="btn btn-outline btn-sm" style="margin-left:8px" data-fee-rate>Đổi mức phí</button>` : ""}</div></div>`;
+  }
   function drawAdminLoans(params) {
     let tab = (params && params.get && params.get("tab")) || $("#loanTabs .chip.active")?.dataset.tab || "all";
     const draw = () => {
@@ -703,7 +715,8 @@
         let a = "";
         if (l.status === "pending") a = `<button class="btn btn-success btn-sm" data-approve="${esc(l.id)}">Duyệt</button><button class="btn btn-danger btn-sm" data-reject="${esc(l.id)}">Từ chối</button>`;
         else if (l.status === "borrowing") a = `<button class="btn btn-primary btn-sm" data-return="${esc(l.id)}">Đã trả sách</button><button class="btn btn-ghost btn-sm" data-extend="${esc(l.id)}">Gia hạn</button>`;
-        else a = `<span class="muted" style="font-size:13px">${l.status === "returned" ? "Trả " + fmtDate(l.returnedAt) : esc(l.note || "—")}</span>`;
+        else if (fineDue(l)) a = `<button class="btn btn-danger btn-sm" data-paid="${esc(l.id)}">Đã thu phí ${money(fineOf(l))}</button>`;
+        else a = `<span class="muted" style="font-size:13px">${l.status === "returned" ? "Trả " + fmtDate(l.returnedAt) + (fineOf(l) ? " · đã thu " + money(fineOf(l)) : "") : esc(l.note || "—")}</span>`;
         return `<tr style="--i:${Math.min(i, 15)}">
           <td><b>${esc(l.userName)}</b><br/><small class="muted">${esc(l.mssv)}${l.phone ? " · " + esc(l.phone) : ""}</small></td>
           <td><div class="cell">${miniCover(b)}<div><b>${esc(l.bookTitle)}</b><small>${b ? "Kệ " + esc(b.shelf || "—") + " · còn " + available(b) : "(đã xoá)"}</small>${l.note && l.status === "pending" ? `<small style="display:block">Ghi chú: ${esc(l.note)}</small>` : ""}</div></div></td>
@@ -960,7 +973,7 @@
   document.addEventListener("click", async (e) => {
     if (!e.target.closest(".notif-wrap")) $("#notifPanel").classList.add("hidden");
     if (e.target.closest(".notif-item")) $("#notifPanel").classList.add("hidden");
-    const t = e.target.closest("[data-close],[data-logout],[data-book],[data-borrow],[data-cancel],[data-approve],[data-reject],[data-return],[data-extend],[data-add-book],[data-edit-book],[data-del-book],[data-lock],[data-user-loans],[data-reset],[data-seed],[data-seed-update],[data-edit-profile],[data-grant-all],[data-enable-push],[data-pw]");
+    const t = e.target.closest("[data-close],[data-logout],[data-book],[data-borrow],[data-cancel],[data-approve],[data-reject],[data-return],[data-paid],[data-fee-rate],[data-extend],[data-add-book],[data-edit-book],[data-del-book],[data-lock],[data-user-loans],[data-reset],[data-seed],[data-seed-update],[data-edit-profile],[data-grant-all],[data-enable-push],[data-pw]");
     if (!t) return;
     const d = t.dataset;
 
@@ -1004,12 +1017,26 @@
     if (d.return) {
       const l = findLoan(d.return), b = getBook(l.bookId);
       const fine = fineOf(l);
-      if (!(await confirmBox("Xác nhận đã nhận lại sách?", `${esc(l.userName)} trả <b>${esc(l.bookTitle)}</b>. ${fine ? `Phí trễ hạn cần thu: <b style="color:var(--red)">${money(fine)}</b>` : "Trả đúng hạn."}`, "Xác nhận"))) return;
+      if (!(await confirmBox("Xác nhận đã nhận lại sách?", `${esc(l.userName)} trả <b>${esc(l.bookTitle)}</b>. ${fine ? `Phí trễ hạn: <b style="color:var(--red)">${money(fine)}</b> (${money(RULES.finePerDay)}/ngày). Thu phí xong bấm <b>“Đã thu phí”</b> ở mục <b>Chưa thu phí</b>.` : "Trả đúng hạn, không có phí."}`, "Xác nhận"))) return;
       if (await act(null, async () => {
-        await Store.updateLoan(l.id, { status: "returned", returnedAt: Date.now(), updatedAt: Date.now() });
+        await Store.updateLoan(l.id, { status: "returned", returnedAt: Date.now(), updatedAt: Date.now(), fine, finePaid: fine === 0 });
         if (b) await Store.saveBook({ ...b, borrowed: Math.max(0, (b.borrowed || 0) - 1) });
         await refresh();
       }, "Đã ghi nhận trả sách.")) router();
+      return;
+    }
+    if (d.paid) {
+      const l = findLoan(d.paid);
+      if (!(await confirmBox("Xác nhận đã thu phí?", `${esc(l.userName)} nộp <b style="color:var(--red)">${money(fineOf(l))}</b> phí trễ hạn cuốn <b>${esc(l.bookTitle)}</b>.`, "Đã thu phí"))) return;
+      if (await act(null, async () => { await Store.updateLoan(l.id, { fine: fineOf(l), finePaid: true, finePaidAt: Date.now(), updatedAt: Date.now() }); await refresh(); }, "Đã ghi nhận thu phí.")) router();
+      return;
+    }
+    if ("feeRate" in d) {
+      const v = prompt(`Phí trễ hạn mỗi ngày (VNĐ). Hiện tại: ${RULES.finePerDay}`, String(RULES.finePerDay));
+      if (v === null) return;
+      const n = parseInt(String(v).replace(/\D/g, ""), 10);
+      if (!(n >= 0 && n <= 1000000)) return toast("Mức phí không hợp lệ.", "warn");
+      if (await act(null, async () => { await Store.saveSettings({ finePerDay: n }); RULES.finePerDay = n; await refresh(); }, `Đã đổi phí trễ hạn thành ${money(n)}/ngày.`)) router();
       return;
     }
     if (d.extend) {

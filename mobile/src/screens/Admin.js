@@ -5,7 +5,7 @@ import { BookCover, Btn, Card, Chips, Empty, ErrorText, FadeIn, Field, Header, N
 import { ADMIN_UIDS, MAJORS, ROLES, RULES, SEED_BOOKS, COMMON } from "../shared";
 import { C, DAY, ago, daysBetween, fmtDate, fmtTime, initials, majorOf, money, norm, sod } from "../theme";
 import { Store } from "../store";
-import { LOAN_TABS, available, fineOf, isAdmin, isOverdue, majorStats } from "../logic";
+import { LOAN_TABS, available, fineDue, fineOf, isAdmin, isOverdue, majorStats } from "../logic";
 import { BellBtn, LoanCard } from "./Student";
 
 const ND = Platform.OS !== "web";
@@ -28,7 +28,8 @@ export function Dashboard() {
     ...(isAdmin(me) ? [[waiting.length, "Tài khoản chờ cấp quyền", "#5B4FD6", () => go("users", "waiting")]] : []),
     [today.length, "Sinh viên nhận sách hôm nay", C.blue, () => go("loans", "today")],
     [soon.length, `Sắp đến hạn trả (≤ ${RULES.dueSoonDays} ngày)`, "#0E8BA8", () => go("loans", "soon")],
-    [overdue.length, "Phiếu đã quá hạn", C.red, () => go("loans", "overdue")]
+    [overdue.length, "Phiếu đã quá hạn", C.red, () => go("loans", "overdue")],
+    [L.filter(fineDue).length, "Phí trễ hạn chưa thu", "#B42318", () => go("loans", "fine")]
   ];
   return (
     <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pull} />} contentContainerStyle={{ paddingBottom: 120 }}>
@@ -37,7 +38,7 @@ export function Dashboard() {
         <Stat label="Đầu sách" value={data.books.length} color={C.blue} index={0} />
         <Stat label="Đang được mượn" value={borrowing.length} color="#0E8BA8" index={1} />
         <Stat label="Sinh viên" value={data.users.filter((u) => u.role === "student").length} color="#5B4FD6" index={2} />
-        <Stat label="Phí trễ hạn" value={L.filter((l) => l.status === "borrowing" || l.status === "returned").reduce((x, l) => x + fineOf(l), 0)} color={C.red} index={3} format={money} />
+        <Stat label="Phí chưa thu" value={L.filter((l) => fineDue(l) || isOverdue(l)).reduce((x, l) => x + fineOf(l), 0)} color={C.red} index={3} format={money} />
       </View>
       <Section title="Việc cần xử lý">
         <View style={{ paddingHorizontal: 16, gap: 10 }}>
@@ -121,11 +122,16 @@ export function AdminLoans() {
   const giveBack = async (l) => {
     const b = getBook(l.bookId);
     const fine = fineOf(l);
-    if (!(await ask("Xác nhận đã nhận lại sách?", `${l.userName} trả “${l.bookTitle}”. ${fine ? "Phí trễ hạn cần thu: " + money(fine) : "Trả đúng hạn."}`, "Xác nhận"))) return;
+    if (!(await ask("Xác nhận đã nhận lại sách?", `${l.userName} trả “${l.bookTitle}”. ${fine ? "Phí trễ hạn: " + money(fine) + ". Thu phí xong bấm “Đã thu phí” ở mục Chưa thu phí." : "Trả đúng hạn."}`, "Xác nhận"))) return;
     run(async () => {
-      await Store.updateLoan(l.id, { status: "returned", returnedAt: Date.now(), updatedAt: Date.now() });
+      await Store.updateLoan(l.id, { status: "returned", returnedAt: Date.now(), updatedAt: Date.now(), fine, finePaid: fine === 0 });
       if (b) await Store.saveBook({ ...b, borrowed: Math.max(0, (b.borrowed || 0) - 1) });
     }, "Đã ghi nhận trả sách.");
+  };
+
+  const collect = async (l) => {
+    if (!(await ask("Xác nhận đã thu phí?", `${l.userName} nộp ${money(fineOf(l))} phí trễ hạn cuốn “${l.bookTitle}”.`, "Đã thu phí"))) return;
+    run(() => Store.updateLoan(l.id, { fine: fineOf(l), finePaid: true, finePaidAt: Date.now(), updatedAt: Date.now() }), "Đã ghi nhận thu phí.");
   };
 
   return (
@@ -158,6 +164,9 @@ export function AdminLoans() {
                   </>
                 )}
               </View>
+            )}
+            {fineDue(l) && (
+              <View style={s.actions}><Btn title={`Đã thu phí ${money(fineOf(l))}`} kind="danger" small onPress={() => collect(l)} style={{ flex: 1 }} /></View>
             )}
           </View>
         )}

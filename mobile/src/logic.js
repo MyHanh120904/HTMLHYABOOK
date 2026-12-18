@@ -7,11 +7,14 @@ export const isAdmin = (me) => !!me && me.role === "admin";
 export const available = (b) => Math.max(0, Number(b.qty) - Number(b.borrowed || 0));
 export const isOverdue = (l) => l.status === "borrowing" && sod(Date.now()) > sod(l.dueDate);
 export const isActive = (l) => l.status === "pending" || l.status === "borrowing";
+// Phí trễ hạn: đã trả sách thì dùng số tiền đã chốt lúc trả; đang mượn thì tạm tính đến hôm nay
 export const fineOf = (l) => {
+  if (l.status === "returned" && typeof l.fine === "number") return l.fine;
   const end = l.status === "returned" ? l.returnedAt : Date.now();
   const late = daysBetween(l.dueDate, end);
   return late > 0 ? late * RULES.finePerDay : 0;
 };
+export const fineDue = (l) => l.status === "returned" && fineOf(l) > 0 && !l.finePaid; // đã trả sách, chưa nộp phí
 export const booksOfMajor = (books, mid) => (mid === "all" ? books : books.filter((b) => b.major === mid || b.major === "all"));
 
 export function loanStatus(l) {
@@ -39,6 +42,7 @@ export const LOAN_TABS = [
   ["borrowing", "Đang mượn", (l) => l.status === "borrowing" && !isOverdue(l)],
   ["soon", "Sắp đến hạn", (l) => l.status === "borrowing" && !isOverdue(l) && daysBetween(Date.now(), l.dueDate) <= RULES.dueSoonDays],
   ["overdue", "Quá hạn", isOverdue],
+  ["fine", "Chưa thu phí", (l) => fineDue(l)],
   ["returned", "Đã trả", (l) => l.status === "returned"],
   ["other", "Từ chối / Huỷ", (l) => l.status === "rejected" || l.status === "cancelled"]
 ];

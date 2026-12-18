@@ -6,7 +6,7 @@ import { BookCover, Btn, Card, Chips, Empty, ErrorText, FadeIn, Field, Header, N
 import { C, DAY, daysBetween, fmtDate, fmtTime, majorOf, money, norm, shade, shadow, sod, weekday } from "../theme";
 import { LANGS, MAJORS, RULES, VHU_LIB_URL, langOf } from "../shared";
 import { Store } from "../store";
-import { availTag, available, booksOfMajor, fineOf, isActive, isOverdue, isStaff, loanStatus } from "../logic";
+import { availTag, available, booksOfMajor, fineDue, fineOf, isActive, isOverdue, isStaff, loanStatus } from "../logic";
 
 export function BellBtn() {
   const { notifs, openNotifs } = useApp();
@@ -151,7 +151,7 @@ export function MyLoans() {
     ["Chờ duyệt", mine.filter((l) => l.status === "pending")],
     ["Lịch sử", mine.filter((l) => ["returned", "rejected", "cancelled"].includes(l.status))]
   ].filter((g) => g[1].length);
-  const fine = mine.filter((l) => l.status === "borrowing" || l.status === "returned").reduce((x, l) => x + fineOf(l), 0);
+  const fine = mine.filter((l) => fineDue(l) || isOverdue(l)).reduce((x, l) => x + fineOf(l), 0);
   const cancel = async (l) => {
     if (await ask("Huỷ yêu cầu mượn?", `Huỷ yêu cầu mượn “${l.bookTitle}”.`, "Huỷ yêu cầu", true))
       run(() => Store.updateLoan(l.id, { status: "cancelled", updatedAt: Date.now() }), "Đã huỷ yêu cầu.");
@@ -160,7 +160,7 @@ export function MyLoans() {
   return (
     <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pull} />} contentContainerStyle={{ paddingBottom: 120 }}>
       <Header title="Phiếu mượn của tôi" subtitle={`${mine.length} phiếu · tối đa ${RULES.maxBooks} cuốn cùng lúc`} right={<BellBtn />} />
-      <Notice text={`Bạn tự chọn ngày nhận và ngày trả (tối đa ${RULES.maxDays} ngày). Thư viện nhắc trước hạn ${RULES.dueSoonDays} ngày. Mang thẻ sinh viên khi nhận sách.${fine ? `\nPhí trễ hạn tạm tính: ${money(fine)}` : ""}`} />
+      <Notice text={`Bạn tự chọn ngày nhận và ngày trả (tối đa ${RULES.maxDays} ngày). Thư viện nhắc trước hạn ${RULES.dueSoonDays} ngày. Mang thẻ sinh viên khi nhận sách. Phí trễ hạn ${money(RULES.finePerDay)}/ngày.${fine ? `\nBạn còn phí chưa nộp: ${money(fine)} – nộp tại quầy thư viện.` : ""}`} />
       {mine.length === 0 && <Empty title="Bạn chưa có phiếu mượn" text="Chọn sách trong kho và bấm “Đăng ký mượn”." action={<Btn title="Đến kho sách" onPress={() => go("books")} />} />}
       {groups.map(([title, list]) => (
         <Section key={title} title={`${title} (${list.length})`}>
@@ -206,6 +206,7 @@ export function LoanCard({ loan: l, index, onCancel, admin }) {
           <View style={s.progress}><View style={[s.progressFill, { width: `${used * 100}%`, backgroundColor: left < 0 ? C.red : left <= RULES.dueSoonDays ? "#F5A524" : C.blue }]} /></View>
         )}
         {l.status === "borrowing" && fineOf(l) > 0 && <Text style={{ color: C.red, fontSize: 12.5, marginTop: 6 }}>Phí trễ hạn: {money(fineOf(l))}</Text>}
+        {l.status === "returned" && fineOf(l) > 0 && <Text style={{ color: l.finePaid ? C.green : C.red, fontSize: 12.5, marginTop: 6 }}>Phí trễ hạn: {money(fineOf(l))} · {l.finePaid ? "đã nộp" : "chưa nộp"}</Text>}
         {l.note ? <Text style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>{l.status === "rejected" ? "Lý do: " : "Ghi chú: "}{l.note}</Text> : null}
         {onCancel && l.status === "pending" && <Btn title="Huỷ yêu cầu" kind="ghost" small onPress={onCancel} style={{ marginTop: 10, alignSelf: "flex-start" }} />}
       </Card>

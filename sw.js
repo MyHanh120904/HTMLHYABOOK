@@ -1,5 +1,5 @@
 /* Service worker: cài đặt như app và mở được khi mất mạng */
-const CACHE = "vhulib-v12";
+const CACHE = "vhulib-v13";
 const FILES = [
   "./", "./index.html", "./css/style.css", "./js/config.js", "./js/data.js", "./js/store.js", "./js/app.js", "./manifest.json",
   "./assets/img/logo-vhu.png", "./assets/img/logo-vhu-tron.png", "./assets/img/icon-192.png", "./assets/img/icon-512.png"

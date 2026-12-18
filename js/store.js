@@ -189,11 +189,14 @@ const Store = (() => {
           me.role === "admin" ? list("logins") : Promise.resolve([])
         ]);
         logins.sort((a, b) => b.at - a.at);
+        // Mức phí trễ hạn do quản trị viên đặt (nếu chưa đặt thì dùng mặc định trong RULES)
+        try { const cfg = await getDoc("settings", "app"); if (cfg && cfg.finePerDay >= 0) RULES.finePerDay = cfg.finePerDay; } catch {}
         return { books, loans, users, logins };
       },
       getUser: (id) => getDoc("users", id),
       async createLoan(data) { const id = genId("L"); await setDoc("loans", id, data); return { id, ...data }; },
       updateLoan: (id, patch) => patchDoc("loans", id, patch),
+      saveSettings: (patch) => patchDoc("settings", "app", patch),
       saveBook: (book) => setDoc("books", book.id, book),
       deleteBook: (id) => api("DELETE", `/books/${id}`),
       updateUser: (id, patch) => patchDoc("users", id, patch),
