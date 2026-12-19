@@ -38,6 +38,10 @@
     .qr { margin-top: 18px; background: #fff; border-radius: 18px; padding: 14px; text-align: center; }
     .qr img { width: 100%; display: block; image-rendering: pixelated; }
     .qr p { margin: 8px 0 0; color: #0A3A82; font-weight: 700; font-size: 14px; }
+    .seg { display: flex; gap: 4px; background: #EEF3FB; border-radius: 12px; padding: 4px; margin-bottom: 10px; }
+    .seg button { flex: 1; border: 0; border-radius: 9px; padding: 7px 4px; background: transparent; color: #4A5B78; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .seg button.on { background: #fff; color: #0A3A82; box-shadow: 0 1px 4px rgba(10,58,130,.18); }
+    .wrap.col .seg button { font-size: 10px; padding: 5px 2px; }
     ol { margin: 16px 0 0; padding-left: 20px; color: #D6D6DA; font-size: 13.5px; line-height: 1.6; }
     .btns { display: flex; gap: 10px; }
     .btns button { flex: 1; border: 0; border-radius: 14px; padding: 11px; color: #EDEDED; background: #3A3A3E; cursor: pointer; font-size: 14px; font-weight: 600; }
@@ -65,12 +69,11 @@
     <div class="side">
       <div class="card">
         <div class="head"><img src="phone-logo.png" alt="" onerror="this.remove()" /><div><b>VHU Library</b><small>Thư viện sinh viên 5 ngành</small></div></div>
-        <div class="qr"><img id="qr" src="phone-qr.png" alt="Mã QR mở app bằng Expo Go" /><p>Quét bằng Expo Go</p></div>
-        <ol>
-          <li>Cài <b>Expo Go</b> trên điện thoại</li>
-          <li>Android: mở Expo Go → <b>Scan QR code</b><br/>iPhone: mở <b>Camera</b> quét mã</li>
-          <li>App mở ngay trên điện thoại</li>
-        </ol>
+        <div class="qr">
+          <div class="seg"><button data-m="web" class="on">Mọi người</button><button data-m="expo">Expo Go (nhóm)</button></div>
+          <img id="qr" src="phone-qr-web.png" alt="Mã QR mở app" /><p id="qrCap">Quét bằng Camera</p>
+        </div>
+        <ol id="steps"></ol>
       </div>
       <div class="btns"><button id="reload">↻ Tải lại app</button><button id="hideqr">Ẩn mã QR</button></div>
     </div>
@@ -98,6 +101,19 @@
     tick(); setInterval(tick, 10000);
     document.getElementById("reload").onclick = () => { app.src = app.src; };
     document.getElementById("hideqr").onclick = () => { showQr = false; fit(); };
+    // Hai mã QR: "Mọi người" mở bản app trên trình duyệt điện thoại (ai quét cũng được);
+    // "Expo Go (nhóm)" mở bản Expo Go – chỉ máy đăng nhập tài khoản Expo thành viên nhóm mới mở được.
+    const MODES = {
+      web: { img: "phone-qr-web.png", cap: "Quét bằng Camera", steps: '<li>Mở <b>Camera</b> (hoặc Zalo) quét mã</li><li>Bấm vào link hiện ra</li><li>App mở ngay trên điện thoại – <b>ai cũng dùng được</b>, không cần cài gì</li>' },
+      expo: { img: "phone-qr.png", cap: "Quét bằng Expo Go", steps: '<li>Cài <b>Expo Go</b>, đăng nhập tài khoản Expo <b>thành viên nhóm</b></li><li>Android: Expo Go → <b>Scan QR code</b><br/>iPhone: mở <b>Camera</b> quét mã</li><li>Máy chưa vào nhóm sẽ không mở được</li>' }
+    };
+    const setMode = (m) => {
+      const x = MODES[m]; document.getElementById("qr").src = x.img; document.getElementById("qrCap").textContent = x.cap;
+      document.getElementById("steps").innerHTML = x.steps;
+      document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
+    };
+    document.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+    setMode(q.get("qrmode") === "expo" ? "expo" : "web");
     document.getElementById("qr").onerror = function () { this.closest(".qr").innerHTML = '<p>Chưa có ảnh mã QR</p>'; };
   </script>
 </body>
